@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickQR — Bento QR Studio</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="Quick%20QR%20-%20Logo%20Files/Favicon/SVG/QuickQR-Favicon-Color.svg" />
+  <link rel="icon" type="image/png" href="Quick%20QR%20-%20Logo%20Files/Favicon/PNG/QuickQR-Favicon-Color.png" />
+
+  <!-- Custom Display Font -->
+  <style>
+    @font-face {
+      font-family: 'Paris2024';
+      src: url('Paris2024-Bold.otf') format('opentype');
+      font-weight: 600 800;
+      font-style: normal;
+      font-display: swap;
+    }
+  </style>
+
+  <!-- Google Font: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (Local Offline Bundle) -->
+  <script src="vendor/tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Paris2024', 'Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bento: {
+              bg: '#08090a',
+              green: '#65d46e',
+              yellow: '#f2d84b',
+              slate: '#56575b',
+              slateDark: '#47484c',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Client-side QR Code Styling Library (Local Offline Bundle) -->
+  <script src="vendor/qr-code-styling.js"></script>
+</head>
+<body class="min-h-screen bg-zinc-100 dark:bg-[#0a0b0c] text-zinc-900 dark:text-zinc-100 font-sans flex flex-col selection:bg-[#65d46e] selection:text-black transition-colors duration-200">
+
+  <!-- Full-Viewport Bento Shell -->
+  <div class="w-full min-h-screen bg-zinc-100 dark:bg-[#0a0b0c] flex flex-col flex-1 transition-colors duration-200">
+
+    <!-- =================================================================== -->
+    <!-- HEADER BAR                                                          -->
+    <!-- =================================================================== -->
+    <header class="w-full border-b border-zinc-200 dark:border-zinc-800/90 px-4 sm:px-7 pt-3.5 pb-0 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0a0b0c] transition-colors duration-200">
+      <!-- Brand Logo & Left Navigation Tabs -->
+      <div class="flex items-center gap-5 sm:gap-8 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          data-tab="studio"
+          class="nav-jump pb-3.5 shrink-0 flex items-center focus:outline-none"
+          aria-label="QuickQR Home"
+        >
+          <img
+            id="headerBrandLogo"
+            src="Quick%20QR%20-%20Logo%20Files/Primary%20Logo/SVG/QuickQR-PrimaryLogo-Color.svg"
+            alt="QuickQR"
+            class="h-5 sm:h-6 w-auto block"
+          />
+        </button>
+
+        <nav class="flex items-center gap-5 sm:gap-7" aria-label="Primary Navigation">
+        <button
+          type="button"
+          data-tab="studio"
+          class="nav-tab relative pb-3.5 text-xs sm:text-sm font-medium text-zinc-950 dark:text-white flex items-center gap-2 whitespace-nowrap transition-colors"
+        >
+          <span>QR Studio</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-zinc-950 dark:bg-white text-white dark:text-black leading-none">LIVE</span>
+          <span class="nav-indicator absolute bottom-0 left-0 right-0 h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="templates"
+          class="nav-tab relative pb-3.5 text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center gap-2 whitespace-nowrap transition-colors"
+        >
+          <span>Themes</span>
+          <span id="themesCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 leading-none">12</span>
+          <span class="nav-indicator hidden absolute bottom-0 left-0 right-0 h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="history"
+          class="nav-tab relative pb-3.5 text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center gap-2 whitespace-nowrap transition-colors"
+        >
+          <span>Saved</span>
+          <span id="savedCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#65d46e] text-black leading-none">0</span>
+          <span class="nav-indicator hidden absolute bottom-0 left-0 right-0 h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
+        </button>
+      </nav>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 pb-3">
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle light or dark mode"
+          title="Switch between Dark and Light mode"
+          class="text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/70 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all"
+        >
+          <svg id="themeIconSun" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="themeToggleLabel" class="hidden sm:inline">Light</span>
+        </button>
+
+        <button
+          id="saveSnapshotBtn"
+          type="button"
+          class="text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-[#2f9e44] dark:hover:text-[#65d46e] transition-colors flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-zinc-200/70 dark:hover:bg-zinc-900"
+          title="Save current QR to Saved History"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+          </svg>
+          <span class="hidden sm:inline">Save QR</span>
+        </button>
+
+        <button
+          id="resetBtn"
+          type="button"
+          class="text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white flex items-center gap-1.5 px-3 py-1 rounded-full border border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 bg-zinc-100 dark:bg-zinc-900/70 transition-all"
+          title="Reset to a fresh QR code"
+        >
+          <span class="text-base leading-none">+</span>
+          <span>New QR</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: MAIN 3-COLUMN BENTO QR STUDIO                               -->
+    <!-- =================================================================== -->
+    <main id="studioView" class="flex-1 flex flex-col p-3.5 sm:p-5 lg:p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+
+        <!-- =============================================================== -->
+        <!-- COLUMN 1 (LEFT): GREEN HERO/CONTENT CARD + DARK MISSION/SPECS   -->
+        <!-- =============================================================== -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+
+          <!-- Top Vibrant Green Card (Content & Type Selector) -->
+          <section
+            class="relative rounded-[26px] bg-[#65d46e] text-zinc-950 p-5 sm:p-6 flex flex-col justify-between gap-5 overflow-hidden flex-1"
+            style="background-image: radial-gradient(rgba(0,0,0,0.09) 1.2px, transparent 1.2px); background-size: 14px 14px;"
+          >
+            <div class="space-y-4 relative z-10">
+              <!-- Top Pill Tag -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-zinc-950/70 text-[10px] font-bold tracking-wider uppercase">
+                  QR CONTENT STUDIO
+                </span>
+                <span class="w-7 h-7 rounded-full bg-zinc-950 flex items-center justify-center shrink-0">
+                  <img
+                    src="Quick%20QR%20-%20Logo%20Files/Favicon/SVG/QuickQR-Favicon-Color.svg"
+                    alt=""
+                    class="w-3.5 h-3.5 block"
+                  />
+                </span>
+              </div>
+
+              <!-- Bold Display Headline -->
+              <div>
+                <h1 class="font-display text-3xl sm:text-[34px] font-extrabold leading-[1.06] tracking-tight uppercase">
+                  DESIGN CUSTOM<br />QR CODES WITH<br />
+                  <span class="underline decoration-2 underline-offset-4">QUICKQR.</span>
+                </h1>
+              </div>
+
+              <!-- QR Payload Type Pills -->
+              <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="QR Content Type">
+                <button type="button" role="tab" aria-selected="true" data-qr-type="url" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950 bg-zinc-950 text-white transition-all">URL</button>
+                <button type="button" role="tab" aria-selected="false" data-qr-type="wifi" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all">Wi-Fi</button>
+                <button type="button" role="tab" aria-selected="false" data-qr-type="email" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all">Email</button>
+                <button type="button" role="tab" aria-selected="false" data-qr-type="vcard" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all">vCard</button>
+                <button type="button" role="tab" aria-selected="false" data-qr-type="phone" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all">Phone</button>
+                <button type="button" role="tab" aria-selected="false" data-qr-type="sms" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all">SMS / WA</button>
+                <button type="button" role="tab" aria-selected="false" data-qr-type="location" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all">Location</button>
+                <button type="button" role="tab" aria-selected="false" data-qr-type="event" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all">Event</button>
+                <button type="button" role="tab" aria-selected="false" data-qr-type="text" class="qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all">Text</button>
+              </div>
+
+              <!-- Dynamic Input Fields -->
+              <div id="inputPanelUrl" class="space-y-1.5">
+                <label for="urlInput" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-900/80">Destination Link</label>
+                <div class="relative flex items-center">
+                  <input
+                    id="urlInput"
+                    type="url"
+                    value="https://beacons.ai/ekddesigns"
+                    placeholder="https://your-website.com"
+                    autocomplete="off"
+                    spellcheck="false"
+                    class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950 shadow-sm"
+                  />
+                  <button
+                    id="clearUrlBtn"
+                    type="button"
+                    aria-label="Clear URL"
+                    class="absolute right-2 p-1 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/80 transition-colors"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 6 6 18M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div id="urlCheckHint" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-950/10 text-[11px] font-semibold text-zinc-950">
+                  <span id="urlCheckMessage"></span>
+                  <button
+                    id="urlFixHttpsBtn"
+                    type="button"
+                    class="hidden shrink-0 px-2 py-0.5 rounded-full bg-zinc-950 text-[#65d46e] text-[10px] font-bold hover:opacity-90 transition-opacity"
+                  >
+                    Add https://
+                  </button>
+                </div>
+              </div>
+
+              <!-- Wi-Fi Inputs (Hidden by default) -->
+              <div id="inputPanelWifi" class="hidden space-y-2">
+                <input
+                  id="wifiSsid"
+                  type="text"
+                  placeholder="Network Name (SSID)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+                <div class="grid grid-cols-2 gap-2">
+                  <input
+                    id="wifiPass"
+                    type="text"
+                    placeholder="Password"
+                    class="w-full px-3 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  />
+                  <select
+                    id="wifiEnc"
+                    aria-label="Wi-Fi Encryption"
+                    class="w-full px-2.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-xs font-semibold text-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  >
+                    <option value="WPA">WPA/WPA2</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">Open</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Email Inputs (Hidden by default) -->
+              <div id="inputPanelEmail" class="hidden space-y-2">
+                <input
+                  id="emailAddr"
+                  type="email"
+                  placeholder="hello@studio.com"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+                <input
+                  id="emailSubject"
+                  type="text"
+                  placeholder="Subject line (optional)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+              </div>
+
+              <!-- Plain Text Input (Hidden by default) -->
+              <div id="inputPanelText" class="hidden space-y-1.5">
+                <textarea
+                  id="plainTextInput"
+                  rows="2"
+                  placeholder="Type any note, coupon code, or custom text..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950 resize-none"
+                ></textarea>
+              </div>
+
+              <!-- vCard Contact Inputs (Hidden by default) -->
+              <div id="inputPanelVcard" class="hidden space-y-2">
+                <input
+                  id="vcardName"
+                  type="text"
+                  placeholder="Full Name (e.g. Alex Morgan)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+                <div class="grid grid-cols-2 gap-2">
+                  <input
+                    id="vcardPhone"
+                    type="tel"
+                    placeholder="Phone"
+                    class="w-full px-3 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  />
+                  <input
+                    id="vcardEmail"
+                    type="email"
+                    placeholder="Email"
+                    class="w-full px-3 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input
+                    id="vcardOrg"
+                    type="text"
+                    placeholder="Company (optional)"
+                    class="w-full px-3 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  />
+                  <input
+                    id="vcardTitle"
+                    type="text"
+                    placeholder="Role / Title (optional)"
+                    class="w-full px-3 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  />
+                </div>
+              </div>
+
+              <!-- Phone Input (Hidden by default) -->
+              <div id="inputPanelPhone" class="hidden space-y-1.5">
+                <label for="phoneNumber" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-900/80">Phone Number</label>
+                <input
+                  id="phoneNumber"
+                  type="tel"
+                  placeholder="+1 555 019 2834"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+              </div>
+
+              <!-- SMS / WhatsApp Inputs (Hidden by default) -->
+              <div id="inputPanelSms" class="hidden space-y-2">
+                <div class="grid grid-cols-3 gap-2">
+                  <select
+                    id="smsChannel"
+                    aria-label="Message App"
+                    class="col-span-1 px-2.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-xs font-semibold text-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  >
+                    <option value="sms">SMS</option>
+                    <option value="whatsapp">WhatsApp</option>
+                  </select>
+                  <input
+                    id="smsPhone"
+                    type="tel"
+                    placeholder="+1 555 019 2834"
+                    class="col-span-2 px-3 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  />
+                </div>
+                <textarea
+                  id="smsMessage"
+                  rows="2"
+                  placeholder="Pre-filled message (optional)..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950 resize-none"
+                ></textarea>
+              </div>
+
+              <!-- Location / Map Pin Inputs (Hidden by default) -->
+              <div id="inputPanelLocation" class="hidden space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <input
+                    id="locLat"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="Latitude (e.g. 48.8566)"
+                    class="w-full px-3 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  />
+                  <input
+                    id="locLng"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="Longitude (e.g. 2.3522)"
+                    class="w-full px-3 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                  />
+                </div>
+                <input
+                  id="locLabel"
+                  type="text"
+                  placeholder="Place name (optional)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+              </div>
+
+              <!-- Calendar Event Inputs (Hidden by default) -->
+              <div id="inputPanelEvent" class="hidden space-y-2">
+                <input
+                  id="eventTitle"
+                  type="text"
+                  placeholder="Event Title (e.g. Launch Party)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="eventStart" class="block text-[10px] font-bold uppercase text-zinc-900/70 mb-0.5">Start</label>
+                    <input
+                      id="eventStart"
+                      type="datetime-local"
+                      class="w-full px-2.5 py-1.5 rounded-xl bg-white/95 border border-zinc-950/20 text-xs font-medium text-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                    />
+                  </div>
+                  <div>
+                    <label for="eventEnd" class="block text-[10px] font-bold uppercase text-zinc-900/70 mb-0.5">End</label>
+                    <input
+                      id="eventEnd"
+                      type="datetime-local"
+                      class="w-full px-2.5 py-1.5 rounded-xl bg-white/95 border border-zinc-950/20 text-xs font-medium text-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                    />
+                  </div>
+                </div>
+                <input
+                  id="eventLocation"
+                  type="text"
+                  placeholder="Location or link (optional)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                />
+              </div>
+            </div>
+
+            <!-- Bottom Pill Action Row (Mirrors "Download App ↓" + Bookmark) -->
+            <div class="flex items-center justify-between pt-2 relative z-10">
+              <button
+                id="downloadPngBtn"
+                type="button"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-zinc-950 text-xs sm:text-sm font-bold text-zinc-950 hover:bg-zinc-950 hover:text-[#65d46e] transition-all active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none"
+              >
+                <span>Download PNG</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </button>
+
+              <button
+                id="bookmarkCardBtn"
+                type="button"
+                aria-label="Save QR to history"
+                title="Save QR to history"
+                class="p-2.5 rounded-full hover:bg-zinc-950/10 text-zinc-950 transition-colors"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17l-7-4-7 4V4z"></path>
+                </svg>
+              </button>
+            </div>
+          </section>
+
+          <!-- Bottom Dark Card (Mirrors "OUR MISSION" Card) -->
+          <section class="rounded-[26px] bg-white dark:bg-[#0d0e10] border border-zinc-200 dark:border-zinc-800/90 p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-200">
+            <div class="w-full h-px bg-zinc-200 dark:bg-zinc-800/80"></div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-600 text-[10px] font-semibold tracking-wider uppercase text-zinc-700 dark:text-zinc-300">
+                  100% PRIVATE &amp; OFFLINE
+                </span>
+                <span
+                  id="payloadCharCount"
+                  title="Total characters stored inside this QR code"
+                  class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400"
+                >19 characters</span>
+              </div>
+              <p class="text-xs font-semibold leading-relaxed tracking-wide uppercase text-zinc-700 dark:text-zinc-300">
+                MADE <span class="underline underline-offset-4 decoration-[#65d46e]">RIGHT ON YOUR DEVICE</span> — NO TRACKING, NO EXPIRATION, WORKS OFFLINE, HIGH-RES PNG &amp; SVG DOWNLOADS.
+              </p>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- COLUMN 2 (MIDDLE): CRISP WHITE QR PREVIEW + YELLOW LOGO CARD    -->
+        <!-- =============================================================== -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+
+          <!-- Top Crisp White Card (Live QR Preview — Mirrors "New Poster") -->
+          <section class="relative rounded-[26px] bg-white border border-zinc-200 dark:border-transparent text-zinc-950 p-5 sm:p-6 flex flex-col justify-between gap-4 flex-1 shadow-sm">
+            <!-- Top Row: Live Preview Heading + Black & White Copy Action Button -->
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display text-3xl sm:text-[32px] font-extrabold tracking-tight text-zinc-950">Live Preview</h2>
+
+              <!-- Quick Copy Image Circular Black & White Button -->
+              <button
+                id="copyImgQuickBtn"
+                type="button"
+                title="Copy QR image to clipboard"
+                aria-label="Copy QR image to clipboard"
+                class="w-10 h-10 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white flex items-center justify-center shadow-sm transition-transform active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Live QR Code Stage (Properly Scaled & Uncropped) -->
+            <div
+              id="qrPreviewFrame"
+              class="w-full aspect-square max-w-[370px] mx-auto rounded-2xl border border-zinc-200/90 flex items-center justify-center p-3 overflow-hidden transition-all bg-zinc-50"
+            >
+              <div id="qrMount" class="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:block [&>svg]:rounded-lg"></div>
+
+              <!-- Empty State -->
+              <div id="qrEmptyState" class="hidden flex-col items-center justify-center text-center px-4 gap-2 text-zinc-400">
+                <svg class="w-10 h-10 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                  <path d="M14 14h3v3h-3z"></path>
+                </svg>
+                <p class="text-xs font-semibold text-zinc-500">Enter content to generate</p>
+              </div>
+            </div>
+
+            <!-- Scanability Warning Banner -->
+            <div id="scanWarningBanner" class="hidden items-start gap-2 rounded-xl bg-amber-50 border border-amber-300/80 px-3 py-2 text-[11px] font-semibold text-amber-950">
+              <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+              <span id="scanWarningText"></span>
+            </div>
+
+            <!-- Export Meta & Action Buttons -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs border-t border-zinc-200 pt-3">
+                <span class="font-bold text-zinc-900">Export Ready</span>
+                <span class="font-mono font-semibold text-zinc-500">1024 &times; 1024 PX</span>
+              </div>
+
+              <!-- Secondary Export Pills (SVG & Copy) -->
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  id="downloadSvgBtn"
+                  type="button"
+                  class="py-2 px-3 rounded-full border border-zinc-950/20 hover:border-zinc-950 bg-zinc-100 hover:bg-zinc-950 hover:text-white text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                  <span>SVG Vector</span>
+                </button>
+
+                <button
+                  id="copyImgBtn"
+                  type="button"
+                  class="py-2 px-3 rounded-full border border-zinc-950/20 hover:border-zinc-950 bg-zinc-100 hover:bg-zinc-950 hover:text-white text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                  <span id="copyBtnText">Copy Image</span>
+                </button>
+              </div>
+
+              <!-- Signature Bottom Pill Handle -->
+              <div class="w-24 h-1 rounded-full bg-zinc-950 mx-auto mt-1"></div>
+            </div>
+          </section>
+
+          <!-- Bottom Vibrant Yellow Card (Center Logo Upload — Mirrors "Add new (+)") -->
+          <section
+            id="logoDropzone"
+            class="relative rounded-[26px] bg-[#f2d84b] text-zinc-950 p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all"
+          >
+            <!-- Top Row: Status Pill & ECC Badge -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex items-center rounded-full border border-zinc-950/70 p-0.5 text-[11px] font-bold">
+                <span id="logoModeOff" class="px-2.5 py-0.5 rounded-full bg-zinc-950 text-[#f2d84b] transition-colors">Clean</span>
+                <span id="logoModeOn" class="px-2.5 py-0.5 rounded-full text-zinc-950 transition-colors">Logo</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="eccBadge" class="text-[11px] font-bold uppercase tracking-wider text-zinc-900/80">ECC: M</span>
+                <div class="relative group inline-flex items-center">
+                  <button
+                    type="button"
+                    aria-label="What is ECC?"
+                    class="w-4 h-4 rounded-full border border-zinc-950/50 text-zinc-950 text-[10px] font-bold leading-none flex items-center justify-center hover:bg-zinc-950 hover:text-[#f2d84b] focus:outline-none focus:bg-zinc-950 focus:text-[#f2d84b] transition-colors"
+                  >i</button>
+                  <div
+                    role="tooltip"
+                    class="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute right-0 top-full mt-1.5 w-56 rounded-xl bg-zinc-950 text-white p-2.5 text-[11px] font-medium leading-snug shadow-xl z-30"
+                  >
+                    <strong class="text-[#f2d84b]">Scan Backup:</strong> Level M lets up to 15% of the code be covered. Adding a logo auto-upgrades to Level H (30%) so it still scans.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- State A: No Logo Uploaded -->
+            <div id="logoEmptyPanel" class="flex items-center justify-between gap-3 py-1">
+              <div>
+                <h2 class="font-display text-3xl sm:text-[32px] font-extrabold tracking-tight leading-none">Add logo</h2>
+                <p class="text-xs font-medium text-zinc-900/75 mt-1.5">Click + or drop PNG / SVG</p>
+              </div>
+
+              <label
+                for="logoInput"
+                class="w-12 h-12 rounded-full bg-zinc-950 hover:bg-zinc-800 text-[#f2d84b] flex items-center justify-center cursor-pointer shadow-md transition-transform hover:scale-105 active:scale-95 shrink-0"
+                title="Upload center logo"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14"></path>
+                </svg>
+              </label>
+              <input
+                id="logoInput"
+                type="file"
+                accept="image/png,image/svg+xml,image/jpeg,image/webp"
+                class="hidden"
+                aria-label="Upload center logo"
+              />
+            </div>
+
+            <!-- State B: Logo Active Panel -->
+            <div id="logoActivePanel" class="hidden space-y-3">
+              <div class="flex items-center justify-between gap-2.5 bg-zinc-950/10 rounded-2xl p-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img id="logoPreviewThumb" src="" alt="Logo preview" class="w-9 h-9 rounded-xl object-contain bg-white p-1 shrink-0" />
+                  <div class="min-w-0">
+                    <p id="logoFileName" class="text-xs font-bold text-zinc-950 truncate">logo.png</p>
+                    <p class="text-[11px] font-semibold text-zinc-900/70">Auto Level H Active</p>
+                  </div>
+                </div>
+                <button
+                  id="removeLogoBtn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-full bg-zinc-950 text-[#f2d84b] text-[11px] font-bold hover:bg-zinc-800 transition-colors shrink-0"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <!-- Logo Size Slider -->
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <label for="logoSizeSlider">Logo Size</label>
+                  <span id="logoSizeValue" class="font-mono">40%</span>
+                </div>
+                <input
+                  id="logoSizeSlider"
+                  type="range"
+                  min="15"
+                  max="65"
+                  value="40"
+                  class="w-full h-1.5 bg-zinc-950/25 rounded-lg appearance-none cursor-pointer accent-zinc-950"
+                />
+                <p id="logoSizeWarning" class="hidden text-[11px] font-bold text-red-900 bg-red-950/10 rounded-lg px-2 py-1">
+                  Logo may be too large to scan reliably (recommended &le; 45%).
+                </p>
+              </div>
+
+              <!-- Logo Padding Option -->
+              <div class="space-y-1.5 pt-1 border-t border-zinc-950/15">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="logoPaddingToggle" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold">
+                    <input
+                      id="logoPaddingToggle"
+                      type="checkbox"
+                      class="w-4 h-4 rounded accent-zinc-950 cursor-pointer"
+                    />
+                    <span>Add Logo Padding</span>
+                  </label>
+                  <span id="logoPaddingValue" class="text-[11px] font-mono font-bold text-zinc-900/75">Off</span>
+                </div>
+                <div id="logoPaddingSliderWrap" class="hidden">
+                  <input
+                    id="logoPaddingSlider"
+                    type="range"
+                    min="2"
+                    max="20"
+                    value="8"
+                    aria-label="Logo padding amount"
+                    class="w-full h-1.5 bg-zinc-950/25 rounded-lg appearance-none cursor-pointer accent-zinc-950"
+                  />
+                </div>
+              </div>
+
+              <!-- Solid Backing Option -->
+              <div class="space-y-2 pt-1 border-t border-zinc-950/15">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="logoBackingToggle" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold">
+                    <input
+                      id="logoBackingToggle"
+                      type="checkbox"
+                      class="w-4 h-4 rounded accent-zinc-950 cursor-pointer"
+                    />
+                    <span>Solid Backing</span>
+                  </label>
+                  <span id="logoBackingStatus" class="text-[11px] font-mono font-bold text-zinc-900/75">Off</span>
+                </div>
+
+                <div id="logoBackingControls" class="hidden flex items-center justify-between gap-2">
+                  <div class="inline-flex items-center gap-1" role="radiogroup" aria-label="Backing shape">
+                    <button type="button" data-backing-shape="circle" class="logo-backing-shape-btn px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors">Circle</button>
+                    <button type="button" data-backing-shape="rounded" class="logo-backing-shape-btn px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors">Rounded</button>
+                    <button type="button" data-backing-shape="square" class="logo-backing-shape-btn px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors">Square</button>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-zinc-950/10 cursor-pointer" title="Backing color">
+                    <input
+                      id="logoBackingColorPicker"
+                      type="color"
+                      value="#FFFFFF"
+                      aria-label="Logo backing color"
+                      class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0"
+                    />
+                    <span id="logoBackingColorHex" class="text-[10px] font-mono font-bold uppercase">#FFFFFF</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Signature Bottom Pill Handle -->
+            <div class="w-24 h-1 rounded-full bg-zinc-950 mx-auto"></div>
+          </section>
+
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- COLUMN 3 (RIGHT): SLATE GRAY APPEARANCE & LIVE METRICS CARD     -->
+        <!-- =============================================================== -->
+        <section class="lg:col-span-4 rounded-[26px] bg-[#55565a] text-white p-5 sm:p-6 flex flex-col justify-between gap-5">
+
+          <!-- Top Header (Mirrors "CHALLENGE DATE" / "Calendar") -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-white/50 text-[10px] font-semibold tracking-wider uppercase text-white/90">
+                CUSTOMIZE STYLE
+              </span>
+              <button
+                id="randomizeBtn"
+                type="button"
+                title="Apply a random curated style"
+                class="text-xs font-semibold text-white/80 hover:text-[#65d46e] transition-colors flex items-center gap-1"
+              >
+                <span>Shuffle</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                  <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
+              <h2 class="font-display text-3xl sm:text-[32px] font-extrabold tracking-tight">Appearance</h2>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1 rounded-full border border-white/35 text-[11px] font-medium hover:border-white/70 transition-colors">
+                <input id="transparentToggle" type="checkbox" class="sr-only peer" />
+                <span class="w-2.5 h-2.5 rounded-full border border-white/70 peer-checked:bg-[#65d46e] peer-checked:border-[#65d46e] transition-colors"></span>
+                <span>Transparent</span>
+              </label>
+            </div>
+
+            <!-- Colors Row -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- Foreground -->
+              <div class="space-y-1">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-white/70">Foreground</span>
+                <div class="flex items-center gap-2 p-1.5 rounded-xl bg-black/25 border border-white/15 focus-within:border-white/60">
+                  <input
+                    id="fgColorPicker"
+                    type="color"
+                    value="#111827"
+                    aria-label="Foreground color picker"
+                    class="w-7 h-7 rounded-lg cursor-pointer border-0 bg-transparent p-0 shrink-0"
+                  />
+                  <input
+                    id="fgColorHex"
+                    type="text"
+                    value="#111827"
+                    maxlength="7"
+                    aria-label="Foreground hex"
+                    class="w-full bg-transparent text-xs font-mono uppercase text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <!-- Background -->
+              <div id="bgColorWrapper" class="space-y-1 transition-opacity">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-white/70">Background</span>
+                <div class="flex items-center gap-2 p-1.5 rounded-xl bg-black/25 border border-white/15 focus-within:border-white/60">
+                  <input
+                    id="bgColorPicker"
+                    type="color"
+                    value="#FFFFFF"
+                    aria-label="Background color picker"
+                    class="w-7 h-7 rounded-lg cursor-pointer border-0 bg-transparent p-0 shrink-0"
+                  />
+                  <input
+                    id="bgColorHex"
+                    type="text"
+                    value="#FFFFFF"
+                    maxlength="7"
+                    aria-label="Background hex"
+                    class="w-full bg-transparent text-xs font-mono uppercase text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Module Shape Tiles (Inspired by the Calendar Tiles!) -->
+            <div class="space-y-1.5">
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-white/70">Module Shape</span>
+              <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Module shape">
+                <button type="button" data-dot-style="square" class="dot-style-btn py-2.5 px-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition-all">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <rect x="2" y="2" width="6" height="6" />
+                    <rect x="12" y="2" width="6" height="6" />
+                    <rect x="2" y="12" width="6" height="6" />
+                    <rect x="12" y="12" width="6" height="6" />
+                  </svg>
+                  <span>Square</span>
+                </button>
+                <button type="button" data-dot-style="rounded" class="dot-style-btn py-2.5 px-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition-all">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <rect x="2" y="2" width="6" height="6" rx="2" />
+                    <rect x="12" y="2" width="6" height="6" rx="2" />
+                    <rect x="2" y="12" width="6" height="6" rx="2" />
+                    <rect x="12" y="12" width="6" height="6" rx="2" />
+                  </svg>
+                  <span>Rounded</span>
+                </button>
+                <button type="button" data-dot-style="dots" class="dot-style-btn py-2.5 px-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition-all">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <circle cx="5" cy="5" r="3" />
+                    <circle cx="15" cy="5" r="3" />
+                    <circle cx="5" cy="15" r="3" />
+                    <circle cx="15" cy="15" r="3" />
+                  </svg>
+                  <span>Dots</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Corner Eye Style Tiles -->
+            <div class="space-y-1.5">
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-white/70">Corner Eyes</span>
+              <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Corner eye style">
+                <button type="button" data-corner-style="square" class="corner-style-btn py-2.5 px-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition-all">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="14" height="14" />
+                    <rect x="7.5" y="7.5" width="5" height="5" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span>Square</span>
+                </button>
+                <button type="button" data-corner-style="extra-rounded" class="corner-style-btn py-2.5 px-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition-all">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="14" height="14" rx="4" />
+                    <rect x="7.5" y="7.5" width="5" height="5" rx="1.5" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span>Rounded</span>
+                </button>
+                <button type="button" data-corner-style="dot" class="corner-style-btn py-2.5 px-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition-all">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="10" cy="10" r="7" />
+                    <circle cx="10" cy="10" r="2.8" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span>Circular</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Two Metric Sub-Cards (Mirrors "AVAILABLE 87%" & "POPULAR 54.4%") -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <!-- Sub-Card 1: Contrast Score -->
+            <div class="rounded-2xl border border-white/30 bg-black/15 p-3.5 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full border border-white/40 text-[9px] font-bold uppercase tracking-wider">Contrast</span>
+                <span id="contrastStatusDot" class="w-2 h-2 rounded-full bg-[#65d46e]"></span>
+              </div>
+              <div class="space-y-1.5">
+                <div id="contrastMetricVal" class="font-display text-3xl font-extrabold leading-none">17.8:1</div>
+                <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+                  <div id="contrastBar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 95%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-Card 2: Error Correction Recovery -->
+            <div class="rounded-2xl border border-white/30 bg-black/15 p-3.5 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full border border-white/40 text-[9px] font-bold uppercase tracking-wider">Recovery</span>
+                <div class="flex items-center gap-1">
+                  <span id="eccLevelShort" class="text-[10px] font-mono font-bold text-white/80">LVL M</span>
+                  <div class="relative group inline-flex items-center">
+                    <button
+                      type="button"
+                      aria-label="What is Recovery Level?"
+                      class="w-4 h-4 rounded-full border border-white/50 text-white/90 text-[10px] font-bold leading-none flex items-center justify-center hover:bg-white hover:text-zinc-950 focus:outline-none focus:bg-white focus:text-zinc-950 transition-colors"
+                    >i</button>
+                    <div
+                      role="tooltip"
+                      class="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-1.5 w-56 rounded-xl bg-zinc-950 border border-zinc-700 text-white p-2.5 text-[11px] font-medium leading-snug shadow-xl z-30"
+                    >
+                      <strong class="text-[#65d46e]">Scan Backup:</strong> Level M = 15% damage/logo protection. Auto-upgrades to Level H (30%) when a logo is added.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div id="eccMetricVal" class="font-display text-3xl font-extrabold leading-none">15%</div>
+                <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+                  <div id="eccBar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 50%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: STYLE TEMPLATES GALLERY                                     -->
+    <!-- =================================================================== -->
+    <section id="templatesView" class="hidden flex-1 p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">ONE-CLICK PRESETS</span>
+          <h2 class="font-display text-2xl font-bold text-zinc-950 dark:text-white mt-1">Curated QR Themes</h2>
+        </div>
+        <button type="button" data-tab="studio" class="nav-jump px-4 py-2 rounded-full bg-[#65d46e] text-black text-xs font-bold hover:opacity-90 transition-opacity">
+          Back to Studio &rarr;
+        </button>
+      </div>
+
+      <div id="templatesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: SAVED QR HISTORY                                            -->
+    <!-- =================================================================== -->
+    <section id="historyView" class="hidden flex-1 p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">LOCAL STORAGE</span>
+          <h2 class="font-display text-2xl font-bold text-zinc-950 dark:text-white mt-1">Saved QR Codes</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <input
+              id="historySearchInput"
+              type="search"
+              placeholder="Search saved QRs..."
+              aria-label="Search saved QR codes"
+              class="w-44 sm:w-56 pl-8 pr-3 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-[#65d46e]"
+            />
+            <svg class="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </div>
+          <button id="clearHistoryBtn" type="button" class="px-3.5 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-red-500 dark:hover:text-red-400 hover:border-red-400/50 transition-colors">
+            Clear All
+          </button>
+          <button type="button" data-tab="studio" class="nav-jump px-4 py-2 rounded-full bg-[#65d46e] text-black text-xs font-bold hover:opacity-90 transition-opacity">
+            Back to Studio &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div id="historyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div id="historyNoMatch" class="hidden rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 p-8 text-center space-y-1">
+        <p class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">No matching saved QR codes</p>
+        <p class="text-xs text-zinc-500">Try a different search term or clear the search box.</p>
+      </div>
+
+      <div id="historyEmpty" class="hidden rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 p-10 text-center space-y-2">
+        <p class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">No saved QR codes yet</p>
+        <p class="text-xs text-zinc-500">Click the bookmark icon or "Save QR" in the header to store designs locally in your browser.</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FOOTER BAR (Mirrors Dashlab Bottom Strip)                           -->
+    <!-- =================================================================== -->
+    <footer class="w-full border-t border-zinc-200 dark:border-zinc-800/90 px-4 sm:px-7 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#0a0b0c] transition-colors duration-200">
+      <div class="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
+        <span class="w-2 h-2 rounded-full bg-[#65d46e]"></span>
+        <span>QUICKQR DASHBOARD PANEL</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-zinc-500 dark:text-zinc-400">
+        <button id="footerCopyUrlBtn" type="button" class="hover:text-[#2f9e44] dark:hover:text-[#65d46e] transition-colors flex items-center gap-1.5" title="Copy current QR data">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span>COPY PAYLOAD</span>
+        </button>
+      </div>
+
+      <div class="text-zinc-500">
+        COPYRIGHT &copy; 2026
+        <a
+          href="https://t.me/ekddesign"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-zinc-800 dark:text-zinc-300 hover:text-[#2f9e44] dark:hover:text-[#65d46e] underline underline-offset-4 transition-colors"
+        >EKD Designs</a>. ALL RIGHTS RESERVED.
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Toast Notification (No alert() dialogs) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200"
+  >
+    <div class="px-4 py-2.5 rounded-full bg-[#65d46e] text-zinc-950 text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2">
+      <span id="toastMessage">Done</span>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. Default State, Presets & Storage Keys
+      // =========================================================================
+      const STORAGE_KEY = 'quickqr_bento_saved_v1';
+      const THEME_STORAGE_KEY = 'quickqr_theme_v1';
+
+      const DEFAULT_STATE = {
+        qrType: 'url',                // 'url' | 'wifi' | 'email' | 'vcard' | 'phone' | 'sms' | 'location' | 'event' | 'text'
+        url: 'https://beacons.ai/ekddesigns',
+        wifiSsid: '',
+        wifiPass: '',
+        wifiEnc: 'WPA',
+        emailAddr: '',
+        emailSubject: '',
+        vcardName: '',
+        vcardPhone: '',
+        vcardEmail: '',
+        vcardOrg: '',
+        vcardTitle: '',
+        phoneNumber: '',
+        smsChannel: 'sms',
+        smsPhone: '',
+        smsMessage: '',
+        locLat: '',
+        locLng: '',
+        locLabel: '',
+        eventTitle: '',
+        eventStart: '',
+        eventEnd: '',
+        eventLocation: '',
+        plainText: '',
+        fgColor: '#111827',
+        bgColor: '#FFFFFF',
+        transparentBg: false,
+        dotStyle: 'rounded',          // 'square' | 'rounded' | 'dots'
+        cornerStyle: 'extra-rounded', // 'square' | 'extra-rounded' | 'dot'
+        logoDataUrl: '',
+        logoFileName: '',
+        logoSize: 0.40,
+        logoPadding: false,
+        logoPaddingPx: 8,
+        logoBacking: false,
+        logoBackingShape: 'circle', // 'circle' | 'rounded' | 'square'
+        logoBackingColor: '#FFFFFF',
+      };
+
+      const STYLE_TEMPLATES = [
+        {
+          id: 'dashlab-ink',
+          name: 'Classic Ink',
+          tag: 'MINIMAL',
+          cardBg: 'bg-white text-zinc-950',
+          fgColor: '#111827',
+          bgColor: '#FFFFFF',
+          transparentBg: false,
+          dotStyle: 'rounded',
+          cornerStyle: 'extra-rounded',
+        },
+        {
+          id: 'dashlab-lime',
+          name: 'Neon Lime',
+          tag: 'HIGH IMPACT',
+          cardBg: 'bg-[#65d46e] text-zinc-950',
+          fgColor: '#09090B',
+          bgColor: '#65D46E',
+          transparentBg: false,
+          dotStyle: 'dots',
+          cornerStyle: 'dot',
+        },
+        {
+          id: 'cyber-yellow',
+          name: 'Studio Yellow',
+          tag: 'POSTER',
+          cardBg: 'bg-[#f2d84b] text-zinc-950',
+          fgColor: '#0A0A0A',
+          bgColor: '#F2D84B',
+          transparentBg: false,
+          dotStyle: 'square',
+          cornerStyle: 'square',
+        },
+        {
+          id: 'midnight-emerald',
+          name: 'Midnight Green',
+          tag: 'DARK MODE',
+          cardBg: 'bg-[#121614] text-white border border-zinc-800',
+          fgColor: '#65D46E',
+          bgColor: '#0A0B0C',
+          transparentBg: false,
+          dotStyle: 'rounded',
+          cornerStyle: 'extra-rounded',
+        },
+        {
+          id: 'ocean-slate',
+          name: 'Cobalt Dots',
+          tag: 'MODERN',
+          cardBg: 'bg-[#1e3a8a] text-white',
+          fgColor: '#1D4ED8',
+          bgColor: '#EFF6FF',
+          transparentBg: false,
+          dotStyle: 'dots',
+          cornerStyle: 'extra-rounded',
+        },
+        {
+          id: 'transparent-overlay',
+          name: 'Transparent Cutout',
+          tag: 'OVERLAY',
+          cardBg: 'bg-[#55565a] text-white',
+          fgColor: '#111827',
+          bgColor: '#FFFFFF',
+          transparentBg: true,
+          dotStyle: 'rounded',
+          cornerStyle: 'dot',
+        },
+        {
+          id: 'espresso-cream',
+          name: 'Espresso Cream',
+          tag: 'WARM PRINT',
+          cardBg: 'bg-[#FAF5EF] text-[#3B2314] border border-[#E7D8C5]',
+          fgColor: '#3B2314',
+          bgColor: '#FAF5EF',
+          transparentBg: false,
+          dotStyle: 'rounded',
+          cornerStyle: 'extra-rounded',
+        },
+        {
+          id: 'crimson-editorial',
+          name: 'Crimson Editorial',
+          tag: 'BOLD',
+          cardBg: 'bg-[#991B1B] text-white',
+          fgColor: '#B91C1C',
+          bgColor: '#FFF1F2',
+          transparentBg: false,
+          dotStyle: 'square',
+          cornerStyle: 'extra-rounded',
+        },
+        {
+          id: 'royal-violet',
+          name: 'Royal Violet',
+          tag: 'CREATIVE',
+          cardBg: 'bg-[#5B21B6] text-white',
+          fgColor: '#5B21B6',
+          bgColor: '#F5F3FF',
+          transparentBg: false,
+          dotStyle: 'dots',
+          cornerStyle: 'dot',
+        },
+        {
+          id: 'forest-mint',
+          name: 'Forest Mint',
+          tag: 'FRESH',
+          cardBg: 'bg-[#065F46] text-white',
+          fgColor: '#065F46',
+          bgColor: '#ECFDF5',
+          transparentBg: false,
+          dotStyle: 'rounded',
+          cornerStyle: 'dot',
+        },
+        {
+          id: 'sunset-coral',
+          name: 'Sunset Coral',
+          tag: 'VIBRANT',
+          cardBg: 'bg-[#EA580C] text-white',
+          fgColor: '#C2410C',
+          bgColor: '#FFF7ED',
+          transparentBg: false,
+          dotStyle: 'dots',
+          cornerStyle: 'square',
+        },
+        {
+          id: 'obsidian-gold',
+          name: 'Obsidian Gold',
+          tag: 'LUXURY',
+          cardBg: 'bg-[#111113] text-[#F2D84B] border border-zinc-800',
+          fgColor: '#F2D84B',
+          bgColor: '#111113',
+          transparentBg: false,
+          dotStyle: 'square',
+          cornerStyle: 'square',
+        },
+      ];
+
+      let state = { ...DEFAULT_STATE };
+      let qrCodeInstance = null;
+      let toastTimer = null;
+      let compositedLogoDataUrl = '';
+
+      // =========================================================================
+      // 2. DOM Element References
+      // =========================================================================
+      const el = {
+        navTabs: document.querySelectorAll('.nav-tab'),
+        navJumps: document.querySelectorAll('.nav-jump'),
+        studioView: document.getElementById('studioView'),
+        templatesView: document.getElementById('templatesView'),
+        historyView: document.getElementById('historyView'),
+        templatesGrid: document.getElementById('templatesGrid'),
+        historyGrid: document.getElementById('historyGrid'),
+        historyEmpty: document.getElementById('historyEmpty'),
+        historyNoMatch: document.getElementById('historyNoMatch'),
+        historySearchInput: document.getElementById('historySearchInput'),
+        savedCountBadge: document.getElementById('savedCountBadge'),
+
+        resetBtn: document.getElementById('resetBtn'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIconSun: document.getElementById('themeIconSun'),
+        themeIconMoon: document.getElementById('themeIconMoon'),
+        themeToggleLabel: document.getElementById('themeToggleLabel'),
+        headerBrandLogo: document.getElementById('headerBrandLogo'),
+        saveSnapshotBtn: document.getElementById('saveSnapshotBtn'),
+        bookmarkCardBtn: document.getElementById('bookmarkCardBtn'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        randomizeBtn: document.getElementById('randomizeBtn'),
+        footerCopyUrlBtn: document.getElementById('footerCopyUrlBtn'),
+
+        qrTypeBtns: document.querySelectorAll('.qr-type-btn'),
+        inputPanelUrl: document.getElementById('inputPanelUrl'),
+        inputPanelWifi: document.getElementById('inputPanelWifi'),
+        inputPanelEmail: document.getElementById('inputPanelEmail'),
+        inputPanelVcard: document.getElementById('inputPanelVcard'),
+        inputPanelPhone: document.getElementById('inputPanelPhone'),
+        inputPanelSms: document.getElementById('inputPanelSms'),
+        inputPanelLocation: document.getElementById('inputPanelLocation'),
+        inputPanelEvent: document.getElementById('inputPanelEvent'),
+        inputPanelText: document.getElementById('inputPanelText'),
+
+        urlInput: document.getElementById('urlInput'),
+        clearUrlBtn: document.getElementById('clearUrlBtn'),
+        urlCheckHint: document.getElementById('urlCheckHint'),
+        urlCheckMessage: document.getElementById('urlCheckMessage'),
+        urlFixHttpsBtn: document.getElementById('urlFixHttpsBtn'),
+        wifiSsid: document.getElementById('wifiSsid'),
+        wifiPass: document.getElementById('wifiPass'),
+        wifiEnc: document.getElementById('wifiEnc'),
+        emailAddr: document.getElementById('emailAddr'),
+        emailSubject: document.getElementById('emailSubject'),
+        vcardName: document.getElementById('vcardName'),
+        vcardPhone: document.getElementById('vcardPhone'),
+        vcardEmail: document.getElementById('vcardEmail'),
+        vcardOrg: document.getElementById('vcardOrg'),
+        vcardTitle: document.getElementById('vcardTitle'),
+        phoneNumber: document.getElementById('phoneNumber'),
+        smsChannel: document.getElementById('smsChannel'),
+        smsPhone: document.getElementById('smsPhone'),
+        smsMessage: document.getElementById('smsMessage'),
+        locLat: document.getElementById('locLat'),
+        locLng: document.getElementById('locLng'),
+        locLabel: document.getElementById('locLabel'),
+        eventTitle: document.getElementById('eventTitle'),
+        eventStart: document.getElementById('eventStart'),
+        eventEnd: document.getElementById('eventEnd'),
+        eventLocation: document.getElementById('eventLocation'),
+        plainTextInput: document.getElementById('plainTextInput'),
+        payloadCharCount: document.getElementById('payloadCharCount'),
+
+        fgColorPicker: document.getElementById('fgColorPicker'),
+        fgColorHex: document.getElementById('fgColorHex'),
+        bgColorPicker: document.getElementById('bgColorPicker'),
+        bgColorHex: document.getElementById('bgColorHex'),
+        bgColorWrapper: document.getElementById('bgColorWrapper'),
+        transparentToggle: document.getElementById('transparentToggle'),
+
+        dotStyleBtns: document.querySelectorAll('.dot-style-btn'),
+        cornerStyleBtns: document.querySelectorAll('.corner-style-btn'),
+
+        logoDropzone: document.getElementById('logoDropzone'),
+        logoInput: document.getElementById('logoInput'),
+        logoEmptyPanel: document.getElementById('logoEmptyPanel'),
+        logoActivePanel: document.getElementById('logoActivePanel'),
+        logoPreviewThumb: document.getElementById('logoPreviewThumb'),
+        logoFileName: document.getElementById('logoFileName'),
+        removeLogoBtn: document.getElementById('removeLogoBtn'),
+        logoSizeSlider: document.getElementById('logoSizeSlider'),
+        logoSizeValue: document.getElementById('logoSizeValue'),
+        logoSizeWarning: document.getElementById('logoSizeWarning'),
+        logoPaddingToggle: document.getElementById('logoPaddingToggle'),
+        logoPaddingSliderWrap: document.getElementById('logoPaddingSliderWrap'),
+        logoPaddingSlider: document.getElementById('logoPaddingSlider'),
+        logoPaddingValue: document.getElementById('logoPaddingValue'),
+        logoBackingToggle: document.getElementById('logoBackingToggle'),
+        logoBackingStatus: document.getElementById('logoBackingStatus'),
+        logoBackingControls: document.getElementById('logoBackingControls'),
+        logoBackingShapeBtns: document.querySelectorAll('.logo-backing-shape-btn'),
+        logoBackingColorPicker: document.getElementById('logoBackingColorPicker'),
+        logoBackingColorHex: document.getElementById('logoBackingColorHex'),
+        logoModeOff: document.getElementById('logoModeOff'),
+        logoModeOn: document.getElementById('logoModeOn'),
+        eccBadge: document.getElementById('eccBadge'),
+
+        contrastMetricVal: document.getElementById('contrastMetricVal'),
+        contrastBar: document.getElementById('contrastBar'),
+        contrastStatusDot: document.getElementById('contrastStatusDot'),
+        eccLevelShort: document.getElementById('eccLevelShort'),
+        eccMetricVal: document.getElementById('eccMetricVal'),
+        eccBar: document.getElementById('eccBar'),
+
+        qrPreviewFrame: document.getElementById('qrPreviewFrame'),
+        qrMount: document.getElementById('qrMount'),
+        qrEmptyState: document.getElementById('qrEmptyState'),
+        scanWarningBanner: document.getElementById('scanWarningBanner'),
+        scanWarningText: document.getElementById('scanWarningText'),
+
+        downloadPngBtn: document.getElementById('downloadPngBtn'),
+        downloadSvgBtn: document.getElementById('downloadSvgBtn'),
+        copyImgBtn: document.getElementById('copyImgBtn'),
+        copyImgQuickBtn: document.getElementById('copyImgQuickBtn'),
+        copyBtnText: document.getElementById('copyBtnText'),
+
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toastMessage'),
+      };
+
+      // =========================================================================
+      // 3. Utility Helpers
+      // =========================================================================
+
+      function showToast(message) {
+        el.toastMessage.textContent = message;
+        el.toast.classList.remove('opacity-0', 'translate-y-2');
+        el.toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('opacity-100', 'translate-y-0');
+          el.toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      function isValidHex(hex) {
+        return /^#[0-9A-Fa-f]{6}$/.test(hex);
+      }
+
+      function getLuminance(hex) {
+        const clean = hex.replace('#', '');
+        const rgb = [
+          parseInt(clean.substring(0, 2), 16) / 255,
+          parseInt(clean.substring(2, 4), 16) / 255,
+          parseInt(clean.substring(4, 6), 16) / 255,
+        ].map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+      }
+
+      function formatIcalDate(val) {
+        if (!val) return '';
+        // datetime-local gives YYYY-MM-DDTHH:MM -> YYYYMMDDTHHMM00
+        return val.replace(/[-:]/g, '') + '00';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Build the actual encoded QR string for any state object.
+       */
+      function getEncodedPayloadForState(s) {
+        if (s.qrType === 'url') {
+          return (s.url || '').trim();
+        }
+        if (s.qrType === 'wifi') {
+          const ssid = (s.wifiSsid || '').trim();
+          if (!ssid) return '';
+          const esc = (val) => val.replace(/([\\;,:"])/g, '\\$1');
+          return `WIFI:T:${s.wifiEnc};S:${esc(ssid)};P:${esc(s.wifiPass || '')};;`;
+        }
+        if (s.qrType === 'email') {
+          const addr = (s.emailAddr || '').trim();
+          if (!addr) return '';
+          const subj = (s.emailSubject || '').trim();
+          return subj ? `mailto:${addr}?subject=${encodeURIComponent(subj)}` : `mailto:${addr}`;
+        }
+        if (s.qrType === 'vcard') {
+          const name = (s.vcardName || '').trim();
+          const phone = (s.vcardPhone || '').trim();
+          const email = (s.vcardEmail || '').trim();
+          if (!name && !phone && !email) return '';
+          const parts = name ? name.split(/\s+/) : [];
+          const first = parts[0] || '';
+          const last = parts.slice(1).join(' ');
+          const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+          if (name) {
+            lines.push(`FN:${name}`);
+            lines.push(`N:${last};${first};;;`);
+          }
+          if ((s.vcardOrg || '').trim()) lines.push(`ORG:${s.vcardOrg.trim()}`);
+          if ((s.vcardTitle || '').trim()) lines.push(`TITLE:${s.vcardTitle.trim()}`);
+          if (phone) lines.push(`TEL:${phone}`);
+          if (email) lines.push(`EMAIL:${email}`);
+          lines.push('END:VCARD');
+          return lines.join('\n');
+        }
+        if (s.qrType === 'phone') {
+          const num = (s.phoneNumber || '').trim().replace(/[^\d+]/g, '');
+          return num ? `tel:${num}` : '';
+        }
+        if (s.qrType === 'sms') {
+          const phone = (s.smsPhone || '').trim().replace(/[^\d+]/g, '');
+          const msg = (s.smsMessage || '').trim();
+          if (!phone && !msg) return '';
+          if (s.smsChannel === 'whatsapp') {
+            const digits = phone.replace(/\D/g, '');
+            const base = digits ? `https://wa.me/${digits}` : 'https://wa.me/';
+            return msg ? `${base}?text=${encodeURIComponent(msg)}` : base;
+          }
+          return msg ? `sms:${phone}?body=${encodeURIComponent(msg)}` : `sms:${phone}`;
+        }
+        if (s.qrType === 'location') {
+          const lat = (s.locLat || '').trim();
+          const lng = (s.locLng || '').trim();
+          if (!lat || !lng) return '';
+          const label = (s.locLabel || '').trim();
+          return label
+            ? `geo:${lat},${lng}?q=${lat},${lng}(${encodeURIComponent(label)})`
+            : `geo:${lat},${lng}`;
+        }
+        if (s.qrType === 'event') {
+          const title = (s.eventTitle || '').trim();
+          if (!title) return '';
+          const escIcal = (val) => val.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+          const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', `SUMMARY:${escIcal(title)}`];
+          if (s.eventStart) lines.push(`DTSTART:${formatIcalDate(s.eventStart)}`);
+          if (s.eventEnd) lines.push(`DTEND:${formatIcalDate(s.eventEnd)}`);
+          if ((s.eventLocation || '').trim()) lines.push(`LOCATION:${escIcal(s.eventLocation.trim())}`);
+          lines.push('END:VEVENT', 'END:VCALENDAR');
+          return lines.join('\n');
+        }
+        if (s.qrType === 'text') {
+          return (s.plainText || '').trim();
+        }
+        return '';
+      }
+
+      function getEncodedPayload() {
+        return getEncodedPayloadForState(state);
+      }
+
+      function getExportFilename() {
+        const slug = (s) => s.trim().replace(/[^a-z0-9]/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+        if (state.qrType === 'wifi' && state.wifiSsid.trim()) return `qr-wifi-${slug(state.wifiSsid)}`;
+        if (state.qrType === 'email' && state.emailAddr.trim()) return `qr-email-${slug(state.emailAddr.split('@')[0])}`;
+        if (state.qrType === 'vcard' && state.vcardName.trim()) return `qr-vcard-${slug(state.vcardName)}`;
+        if (state.qrType === 'phone' && state.phoneNumber.trim()) return `qr-phone-${slug(state.phoneNumber)}`;
+        if (state.qrType === 'sms' && state.smsPhone.trim()) return `qr-${state.smsChannel}-${slug(state.smsPhone)}`;
+        if (state.qrType === 'location') return `qr-location-${slug(state.locLabel || 'pin')}`;
+        if (state.qrType === 'event' && state.eventTitle.trim()) return `qr-event-${slug(state.eventTitle)}`;
+        try {
+          const raw = state.url.trim();
+          const parsed = new URL(raw.startsWith('http') ? raw : `https://${raw}`);
+          const host = parsed.hostname.replace(/^www\./, '').replace(/[^a-z0-9]/gi, '-');
+          return `qr-${host || 'studio'}`;
+        } catch {
+          return 'qr-studio';
+        }
+      }
+
+      function updateUrlHint() {
+        const raw = state.url.trim();
+        if (state.qrType !== 'url' || !raw) {
+          el.urlCheckHint.classList.add('hidden');
+          el.urlCheckHint.classList.remove('flex');
+          return;
+        }
+
+        const hasScheme = /^https?:\/\//i.test(raw);
+        if (!hasScheme) {
+          el.urlCheckMessage.textContent = 'Missing https:// — phones may not open this as a link.';
+          el.urlFixHttpsBtn.classList.remove('hidden');
+          el.urlCheckHint.classList.remove('hidden');
+          el.urlCheckHint.classList.add('flex');
+          return;
+        }
+
+        try {
+          const parsed = new URL(raw);
+          const validHost = parsed.hostname === 'localhost' || parsed.hostname.includes('.');
+          if (!validHost) throw new Error('Invalid host');
+          el.urlCheckHint.classList.add('hidden');
+          el.urlCheckHint.classList.remove('flex');
+        } catch {
+          el.urlCheckMessage.textContent = 'Check link format (e.g. https://example.com).';
+          el.urlFixHttpsBtn.classList.add('hidden');
+          el.urlCheckHint.classList.remove('hidden');
+          el.urlCheckHint.classList.add('flex');
+        }
+      }
+
+      /**
+       * Update the live Contrast & Error Correction metric cards in Column 3.
+       */
+      function updateMetrics() {
+        const warnings = [];
+
+        // Contrast metric
+        if (state.transparentBg) {
+          el.contrastMetricVal.textContent = 'AUTO';
+          el.contrastBar.style.width = '100%';
+          el.contrastStatusDot.className = 'w-2 h-2 rounded-full bg-[#65d46e]';
+        } else if (isValidHex(state.fgColor) && isValidHex(state.bgColor)) {
+          const l1 = getLuminance(state.fgColor);
+          const l2 = getLuminance(state.bgColor);
+          const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+          const pct = Math.min(100, Math.round((ratio / 12) * 100));
+          const isInverted = l1 > l2;
+
+          el.contrastMetricVal.textContent = `${ratio.toFixed(1)}:1`;
+          el.contrastBar.style.width = `${Math.max(12, pct)}%`;
+
+          if (ratio < 3.0) {
+            el.contrastStatusDot.className = 'w-2 h-2 rounded-full bg-red-400';
+            warnings.push('Low contrast — increase difference between foreground and background colors.');
+          } else if (isInverted) {
+            el.contrastStatusDot.className = 'w-2 h-2 rounded-full bg-[#f2d84b]';
+            warnings.push('Light-on-dark colors: some older phone cameras struggle to scan inverted QR codes.');
+          } else if (ratio < 4.5) {
+            el.contrastStatusDot.className = 'w-2 h-2 rounded-full bg-[#f2d84b]';
+          } else {
+            el.contrastStatusDot.className = 'w-2 h-2 rounded-full bg-[#65d46e]';
+          }
+        }
+
+        // ECC recovery metric & logo size warning
+        const hasLogo = Boolean(state.logoDataUrl);
+        const isLogoOversized = hasLogo && state.logoSize > 0.45;
+        el.logoSizeWarning.classList.toggle('hidden', !isLogoOversized);
+        if (isLogoOversized) {
+          warnings.push('Logo may be too large to scan (keep at 45% or under).');
+        }
+
+        if (hasLogo) {
+          el.eccLevelShort.textContent = 'LVL H';
+          el.eccMetricVal.textContent = '30%';
+          el.eccBar.style.width = '100%';
+        } else {
+          el.eccLevelShort.textContent = 'LVL M';
+          el.eccMetricVal.textContent = '15%';
+          el.eccBar.style.width = '50%';
+        }
+
+        if (warnings.length > 0 && getEncodedPayload().length > 0) {
+          el.scanWarningText.textContent = warnings.join(' ');
+          el.scanWarningBanner.classList.remove('hidden');
+          el.scanWarningBanner.classList.add('flex');
+        } else {
+          el.scanWarningBanner.classList.add('hidden');
+          el.scanWarningBanner.classList.remove('flex');
+        }
+      }
+
+      // =========================================================================
+      // 4. QR Code Configuration & Live Rendering
+      // =========================================================================
+
+      function buildQROptions(overrides = {}, s = state) {
+        const hasLogo = Boolean(s.logoDataUrl);
+        const activeLogoUrl = overrides.imageUrl !== undefined
+          ? overrides.imageUrl
+          : (s === state && s.logoBacking && compositedLogoDataUrl ? compositedLogoDataUrl : s.logoDataUrl);
+        const cornerDotType = s.cornerStyle === 'square' ? 'square' : 'dot';
+        const targetWidth = overrides.width || 280;
+        const scaledLogoMargin = s.logoPadding
+          ? Math.round((s.logoPaddingPx || 8) * (targetWidth / 280))
+          : 0;
+
+        return {
+          width: targetWidth,
+          height: overrides.height || 280,
+          type: overrides.type || 'svg',
+          data: getEncodedPayloadForState(s),
+          margin: overrides.margin !== undefined ? overrides.margin : 12,
+          image: hasLogo ? activeLogoUrl : undefined,
+          qrOptions: {
+            errorCorrectionLevel: hasLogo ? 'H' : 'M',
+          },
+          imageOptions: {
+            hideBackgroundDots: true,
+            imageSize: s.logoSize || 0.4,
+            margin: scaledLogoMargin,
+            crossOrigin: 'anonymous',
+          },
+          dotsOptions: {
+            color: s.fgColor,
+            type: s.dotStyle,
+          },
+          cornersSquareOptions: {
+            color: s.fgColor,
+            type: s.cornerStyle,
+          },
+          cornersDotOptions: {
+            color: s.fgColor,
+            type: cornerDotType,
+          },
+          backgroundOptions: {
+            color: s.transparentBg ? 'transparent' : s.bgColor,
+          },
+        };
+      }
+
+      /**
+       * Keep SVG scaled cleanly inside the preview box without cropping.
+       */
+      function ensureSvgViewBox() {
+        const svg = el.qrMount.querySelector('svg');
+        if (!svg) return;
+        const w = svg.getAttribute('width') || '280';
+        const h = svg.getAttribute('height') || '280';
+        if (!svg.getAttribute('viewBox')) {
+          svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        }
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      }
+
+      const qrMountObserver = new MutationObserver(() => {
+        ensureSvgViewBox();
+      });
+
+      function renderQR() {
+        const payload = getEncodedPayload();
+        const hasData = payload.length > 0;
+
+        el.payloadCharCount.textContent = `${payload.length} ${payload.length === 1 ? 'character' : 'characters'}`;
+        el.downloadPngBtn.disabled = !hasData;
+        el.downloadSvgBtn.disabled = !hasData;
+        el.copyImgBtn.disabled = !hasData;
+        el.copyImgQuickBtn.disabled = !hasData;
+        el.clearUrlBtn.classList.toggle('hidden', state.url.trim().length === 0);
+        updateUrlHint();
+
+        // Checkerboard background when transparent mode is enabled
+        if (state.transparentBg) {
+          el.qrPreviewFrame.style.backgroundImage =
+            'linear-gradient(45deg, rgba(0,0,0,0.08) 25%, transparent 25%), ' +
+            'linear-gradient(-45deg, rgba(0,0,0,0.08) 25%, transparent 25%), ' +
+            'linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.08) 75%), ' +
+            'linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.08) 75%)';
+          el.qrPreviewFrame.style.backgroundSize = '16px 16px';
+          el.qrPreviewFrame.style.backgroundPosition = '0 0, 0 8px, 8px -8px, -8px 0px';
+        } else {
+          el.qrPreviewFrame.style.backgroundImage = 'none';
+        }
+
+        updateMetrics();
+
+        if (!hasData) {
+          el.qrMount.classList.add('hidden');
+          el.qrEmptyState.classList.remove('hidden');
+          el.qrEmptyState.classList.add('flex');
+          return;
+        }
+
+        el.qrMount.classList.remove('hidden');
+        el.qrEmptyState.classList.add('hidden');
+        el.qrEmptyState.classList.remove('flex');
+
+        try {
+          if (typeof QRCodeStyling === 'undefined') {
+            showToast('QR library failed to load. Check your connection.');
+            return;
+          }
+
+          const options = buildQROptions();
+
+          if (!qrCodeInstance) {
+            qrCodeInstance = new QRCodeStyling(options);
+            el.qrMount.innerHTML = '';
+            qrCodeInstance.append(el.qrMount);
+          } else {
+            qrCodeInstance.update(options);
+          }
+
+          ensureSvgViewBox();
+        } catch (err) {
+          console.error('QR generation error:', err);
+          showToast('Could not generate QR code for this input.');
+        }
+      }
+
+      // =========================================================================
+      // 5. UI Synchronization
+      // =========================================================================
+
+      function updateQrTypeUI() {
+        el.qrTypeBtns.forEach((btn) => {
+          const active = btn.dataset.qrType === state.qrType;
+          btn.setAttribute('aria-selected', String(active));
+          if (active) {
+            btn.className = 'qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950 bg-zinc-950 text-white transition-all';
+          } else {
+            btn.className = 'qr-type-btn px-2.5 py-1 rounded-full text-xs font-semibold border border-zinc-950/40 text-zinc-950 hover:bg-zinc-950/10 transition-all';
+          }
+        });
+
+        const panels = {
+          url: el.inputPanelUrl,
+          wifi: el.inputPanelWifi,
+          email: el.inputPanelEmail,
+          vcard: el.inputPanelVcard,
+          phone: el.inputPanelPhone,
+          sms: el.inputPanelSms,
+          location: el.inputPanelLocation,
+          event: el.inputPanelEvent,
+          text: el.inputPanelText,
+        };
+        Object.entries(panels).forEach(([type, panel]) => {
+          panel.classList.toggle('hidden', state.qrType !== type);
+        });
+      }
+
+      function updateStyleButtons() {
+        const activeClasses = ['bg-white', 'text-zinc-950', 'border-white', 'shadow-sm'];
+        const inactiveClasses = ['bg-black/20', 'text-white/85', 'border-white/20', 'hover:border-white/50', 'hover:bg-black/30'];
+
+        el.dotStyleBtns.forEach((btn) => {
+          const isSelected = btn.dataset.dotStyle === state.dotStyle;
+          btn.setAttribute('aria-checked', String(isSelected));
+          btn.classList.remove(...(isSelected ? inactiveClasses : activeClasses));
+          btn.classList.add(...(isSelected ? activeClasses : inactiveClasses));
+        });
+
+        el.cornerStyleBtns.forEach((btn) => {
+          const isSelected = btn.dataset.cornerStyle === state.cornerStyle;
+          btn.setAttribute('aria-checked', String(isSelected));
+          btn.classList.remove(...(isSelected ? inactiveClasses : activeClasses));
+          btn.classList.add(...(isSelected ? activeClasses : inactiveClasses));
+        });
+      }
+
+      function updateCompositedLogo(onReady) {
+        if (!state.logoDataUrl || !state.logoBacking) {
+          compositedLogoDataUrl = '';
+          if (state.logoDataUrl) el.logoPreviewThumb.src = state.logoDataUrl;
+          if (onReady) onReady();
+          return;
+        }
+
+        const img = new Image();
+        img.onload = () => {
+          const size = 512;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = state.logoBackingColor || '#FFFFFF';
+          ctx.beginPath();
+          if (state.logoBackingShape === 'circle') {
+            ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+          } else if (state.logoBackingShape === 'rounded') {
+            const r = 112;
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+          } else {
+            ctx.rect(0, 0, size, size);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          const maxDim = size * 0.68;
+          const w = img.naturalWidth || maxDim;
+          const h = img.naturalHeight || maxDim;
+          const scale = Math.min(maxDim / w, maxDim / h);
+          const drawW = w * scale;
+          const drawH = h * scale;
+          ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+
+          compositedLogoDataUrl = canvas.toDataURL('image/png');
+          el.logoPreviewThumb.src = compositedLogoDataUrl;
+          if (onReady) onReady();
+        };
+        img.onerror = () => {
+          compositedLogoDataUrl = '';
+          if (onReady) onReady();
+        };
+        img.src = state.logoDataUrl;
+      }
+
+      function updateLogoUI() {
+        const hasLogo = Boolean(state.logoDataUrl);
+        el.logoEmptyPanel.classList.toggle('hidden', hasLogo);
+        el.logoActivePanel.classList.toggle('hidden', !hasLogo);
+
+        if (hasLogo) {
+          el.logoPreviewThumb.src = state.logoBacking && compositedLogoDataUrl
+            ? compositedLogoDataUrl
+            : state.logoDataUrl;
+          el.logoFileName.textContent = state.logoFileName || 'Uploaded logo';
+          el.eccBadge.textContent = 'ECC: H (AUTO)';
+          el.logoModeOff.className = 'px-2.5 py-0.5 rounded-full text-zinc-950 transition-colors';
+          el.logoModeOn.className = 'px-2.5 py-0.5 rounded-full bg-zinc-950 text-[#f2d84b] transition-colors';
+        } else {
+          compositedLogoDataUrl = '';
+          el.logoPreviewThumb.src = '';
+          el.logoInput.value = '';
+          el.eccBadge.textContent = 'ECC: M';
+          el.logoModeOff.className = 'px-2.5 py-0.5 rounded-full bg-zinc-950 text-[#f2d84b] transition-colors';
+          el.logoModeOn.className = 'px-2.5 py-0.5 rounded-full text-zinc-950 transition-colors';
+        }
+
+        const pct = Math.round(state.logoSize * 100);
+        el.logoSizeSlider.value = String(pct);
+        el.logoSizeValue.textContent = `${pct}%`;
+
+        el.logoPaddingToggle.checked = state.logoPadding;
+        el.logoPaddingSlider.value = String(state.logoPaddingPx);
+        el.logoPaddingSliderWrap.classList.toggle('hidden', !state.logoPadding);
+        el.logoPaddingValue.textContent = state.logoPadding ? `${state.logoPaddingPx}px` : 'Off';
+
+        el.logoBackingToggle.checked = state.logoBacking;
+        el.logoBackingControls.classList.toggle('hidden', !state.logoBacking);
+        el.logoBackingStatus.textContent = state.logoBacking ? state.logoBackingShape : 'Off';
+        el.logoBackingColorPicker.value = state.logoBackingColor;
+        el.logoBackingColorHex.textContent = state.logoBackingColor.toUpperCase();
+
+        el.logoBackingShapeBtns.forEach((btn) => {
+          const active = btn.dataset.backingShape === state.logoBackingShape;
+          btn.setAttribute('aria-checked', String(active));
+          btn.className = active
+            ? 'logo-backing-shape-btn px-2 py-1 rounded-lg text-[11px] font-bold border border-zinc-950 bg-zinc-950 text-[#f2d84b] transition-colors'
+            : 'logo-backing-shape-btn px-2 py-1 rounded-lg text-[11px] font-bold border border-zinc-950/30 text-zinc-950 hover:bg-zinc-950/10 transition-colors';
+        });
+      }
+
+      function syncAllControls() {
+        el.urlInput.value = state.url;
+        el.wifiSsid.value = state.wifiSsid;
+        el.wifiPass.value = state.wifiPass;
+        el.wifiEnc.value = state.wifiEnc;
+        el.emailAddr.value = state.emailAddr;
+        el.emailSubject.value = state.emailSubject;
+        el.vcardName.value = state.vcardName;
+        el.vcardPhone.value = state.vcardPhone;
+        el.vcardEmail.value = state.vcardEmail;
+        el.vcardOrg.value = state.vcardOrg;
+        el.vcardTitle.value = state.vcardTitle;
+        el.phoneNumber.value = state.phoneNumber;
+        el.smsChannel.value = state.smsChannel;
+        el.smsPhone.value = state.smsPhone;
+        el.smsMessage.value = state.smsMessage;
+        el.locLat.value = state.locLat;
+        el.locLng.value = state.locLng;
+        el.locLabel.value = state.locLabel;
+        el.eventTitle.value = state.eventTitle;
+        el.eventStart.value = state.eventStart;
+        el.eventEnd.value = state.eventEnd;
+        el.eventLocation.value = state.eventLocation;
+        el.plainTextInput.value = state.plainText;
+
+        el.fgColorPicker.value = state.fgColor;
+        el.fgColorHex.value = state.fgColor.toUpperCase();
+        el.bgColorPicker.value = state.bgColor;
+        el.bgColorHex.value = state.bgColor.toUpperCase();
+        el.transparentToggle.checked = state.transparentBg;
+
+        el.bgColorWrapper.classList.toggle('opacity-40', state.transparentBg);
+        el.bgColorWrapper.classList.toggle('pointer-events-none', state.transparentBg);
+
+        updateQrTypeUI();
+        updateStyleButtons();
+        updateLogoUI();
+        renderQR();
+      }
+
+      // =========================================================================
+      // 6. Navigation Tabs (Studio / Templates / Saved History)
+      // =========================================================================
+
+      function switchTab(tabName) {
+        el.studioView.classList.toggle('hidden', tabName !== 'studio');
+        el.templatesView.classList.toggle('hidden', tabName !== 'templates');
+        el.historyView.classList.toggle('hidden', tabName !== 'history');
+
+        el.navTabs.forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          const indicator = btn.querySelector('.nav-indicator');
+          if (isActive) {
+            btn.classList.remove('text-zinc-500', 'dark:text-zinc-400');
+            btn.classList.add('text-zinc-950', 'dark:text-white');
+            if (indicator) indicator.classList.remove('hidden');
+          } else {
+            btn.classList.remove('text-zinc-950', 'dark:text-white');
+            btn.classList.add('text-zinc-500', 'dark:text-zinc-400');
+            if (indicator) indicator.classList.add('hidden');
+          }
+        });
+
+        if (tabName === 'history') {
+          renderHistoryView();
+        }
+      }
+
+      function renderTemplatesView() {
+        el.templatesGrid.innerHTML = '';
+        STYLE_TEMPLATES.forEach((tpl) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `text-left rounded-[22px] p-5 flex flex-col justify-between gap-5 transition-transform hover:-translate-y-0.5 active:scale-[0.99] ${tpl.cardBg}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between w-full">
+              <span class="px-2.5 py-0.5 rounded-full border border-current/40 text-[10px] font-bold uppercase tracking-wider opacity-80">${tpl.tag}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full border border-black/20" style="background:${tpl.fgColor}"></span>
+                <span class="w-4 h-4 rounded-full border border-black/20" style="background:${tpl.transparentBg ? 'repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 50% / 8px 8px' : tpl.bgColor}"></span>
+              </div>
+            </div>
+            <div>
+              <h3 class="font-display text-xl font-extrabold">${tpl.name}</h3>
+              <p class="text-xs opacity-75 mt-1 capitalize">${tpl.dotStyle} modules &bull; ${tpl.cornerStyle.replace('-', ' ')} eyes</p>
+            </div>
+            <div class="text-xs font-bold underline underline-offset-4">Apply Preset &rarr;</div>
+          `;
+          card.addEventListener('click', () => {
+            state.fgColor = tpl.fgColor;
+            state.bgColor = tpl.bgColor;
+            state.transparentBg = tpl.transparentBg;
+            state.dotStyle = tpl.dotStyle;
+            state.cornerStyle = tpl.cornerStyle;
+            syncAllControls();
+            switchTab('studio');
+            showToast(`Applied "${tpl.name}" template`);
+          });
+          el.templatesGrid.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // 7. Saved History (LocalStorage)
+      // =========================================================================
+
+      function getSavedItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function setSavedItems(items) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch {
+          showToast('Storage full — remove an old saved QR first');
+        }
+        el.savedCountBadge.textContent = String(items.length);
+      }
+
+      function saveCurrentQR() {
+        const payload = getEncodedPayload();
+        if (!payload) {
+          showToast('Enter content before saving');
+          return;
+        }
+
+        const items = getSavedItems();
+        const snapshot = {
+          id: Date.now(),
+          createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          name: '',
+          label: payload.length > 42 ? payload.slice(0, 42) + '…' : payload,
+          state: { ...state },
+        };
+
+        items.unshift(snapshot);
+        if (items.length > 18) items.pop();
+        setSavedItems(items);
+        showToast('Saved to QR History');
+      }
+
+      function renderHistoryView() {
+        const items = getSavedItems();
+        const query = (el.historySearchInput.value || '').trim().toLowerCase();
+        el.savedCountBadge.textContent = String(items.length);
+        el.historyGrid.innerHTML = '';
+
+        if (items.length === 0) {
+          el.historyEmpty.classList.remove('hidden');
+          el.historyNoMatch.classList.add('hidden');
+          return;
+        }
+        el.historyEmpty.classList.add('hidden');
+
+        const filtered = query
+          ? items.filter((item) => {
+              const haystack = `${item.name || ''} ${item.label || ''} ${item.state.qrType || ''}`.toLowerCase();
+              return haystack.includes(query);
+            })
+          : items;
+
+        if (filtered.length === 0) {
+          el.historyNoMatch.classList.remove('hidden');
+          return;
+        }
+        el.historyNoMatch.classList.add('hidden');
+
+        filtered.forEach((item) => {
+          const itemState = { ...DEFAULT_STATE, ...item.state };
+          const displayTitle = item.name && item.name.trim() ? item.name.trim() : item.label;
+          const card = document.createElement('div');
+          card.className = 'rounded-[22px] bg-white dark:bg-[#141518] border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col justify-between gap-4 shadow-sm dark:shadow-none';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold uppercase text-zinc-700 dark:text-zinc-300">${escapeHtml(itemState.qrType)}</span>
+                ${itemState.logoDataUrl ? '<span class="px-2 py-0.5 rounded-full bg-[#f2d84b]/25 dark:bg-[#f2d84b]/15 text-[10px] font-bold uppercase text-amber-800 dark:text-[#f2d84b]">LOGO</span>' : ''}
+              </div>
+              <span class="text-[11px] text-zinc-500">${escapeHtml(item.createdAt)}</span>
+            </div>
+            <div class="flex items-center gap-3.5">
+              <div class="saved-qr-thumb w-16 h-16 rounded-xl bg-white p-1.5 shrink-0 flex items-center justify-center overflow-hidden border border-zinc-200 dark:border-zinc-700/60 [&>svg]:w-full [&>svg]:h-full"></div>
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="title-wrap flex items-center gap-1.5">
+                  <p class="item-title text-sm font-semibold text-zinc-950 dark:text-white truncate" title="${escapeHtml(displayTitle)}">${escapeHtml(displayTitle)}</p>
+                  <button type="button" class="rename-item-btn text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 hover:text-[#2f9e44] dark:hover:text-[#65d46e] shrink-0" title="Rename">Rename</button>
+                </div>
+                ${item.name ? `<p class="text-[11px] text-zinc-500 truncate">${escapeHtml(item.label)}</p>` : ''}
+                <div class="flex items-center gap-2 text-[11px] text-zinc-400">
+                  <span class="w-3 h-3 rounded-full border border-white/20" style="background:${escapeHtml(itemState.fgColor)}"></span>
+                  <span class="w-3 h-3 rounded-full border border-white/20" style="background:${itemState.transparentBg ? 'repeating-conic-gradient(#888 0% 25%, #fff 0% 50%) 50% / 6px 6px' : escapeHtml(itemState.bgColor)}"></span>
+                  <span class="capitalize">${escapeHtml(itemState.dotStyle)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80">
+              <button type="button" class="load-item-btn text-xs font-bold text-[#65d46e] hover:underline">Load in Studio &rarr;</button>
+              <button type="button" class="del-item-btn text-xs font-medium text-zinc-500 hover:text-red-400">Delete</button>
+            </div>
+          `;
+
+          // Render mini QR preview thumbnail
+          const thumbEl = card.querySelector('.saved-qr-thumb');
+          if (itemState.transparentBg) {
+            thumbEl.style.backgroundImage =
+              'linear-gradient(45deg, rgba(0,0,0,0.08) 25%, transparent 25%), ' +
+              'linear-gradient(-45deg, rgba(0,0,0,0.08) 25%, transparent 25%), ' +
+              'linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.08) 75%), ' +
+              'linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.08) 75%)';
+            thumbEl.style.backgroundSize = '10px 10px';
+          }
+          try {
+            if (typeof QRCodeStyling !== 'undefined' && getEncodedPayloadForState(itemState)) {
+              const miniQr = new QRCodeStyling(
+                buildQROptions({ width: 56, height: 56, margin: 2, type: 'svg' }, itemState)
+              );
+              miniQr.append(thumbEl);
+            }
+          } catch {
+            // Leave thumb empty if mini render fails
+          }
+
+          // Inline rename handler
+          const renameBtn = card.querySelector('.rename-item-btn');
+          const titleWrap = card.querySelector('.title-wrap');
+          renameBtn.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = item.name || '';
+            input.placeholder = 'Nickname (e.g. Shop Wi-Fi)';
+            input.className = 'w-full px-2 py-1 rounded-lg bg-zinc-900 border border-[#65d46e] text-xs font-semibold text-white focus:outline-none';
+            titleWrap.innerHTML = '';
+            titleWrap.appendChild(input);
+            input.focus();
+
+            const commitRename = () => {
+              const nextName = input.value.trim();
+              const all = getSavedItems().map((x) => (x.id === item.id ? { ...x, name: nextName } : x));
+              setSavedItems(all);
+              renderHistoryView();
+            };
+            input.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') commitRename();
+              if (e.key === 'Escape') renderHistoryView();
+            });
+            input.addEventListener('blur', commitRename);
+          });
+
+          card.querySelector('.load-item-btn').addEventListener('click', () => {
+            state = { ...DEFAULT_STATE, ...item.state };
+            syncAllControls();
+            updateCompositedLogo(() => renderQR());
+            switchTab('studio');
+            showToast('Loaded saved QR');
+          });
+
+          card.querySelector('.del-item-btn').addEventListener('click', () => {
+            const next = getSavedItems().filter((x) => x.id !== item.id);
+            setSavedItems(next);
+            renderHistoryView();
+            showToast('Removed from history');
+          });
+
+          el.historyGrid.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // 8. Export & Clipboard Actions
+      // =========================================================================
+
+      async function handleDownload(extension) {
+        if (!getEncodedPayload()) return;
+
+        try {
+          const exportInstance = new QRCodeStyling(
+            buildQROptions({
+              width: 1024,
+              height: 1024,
+              margin: 36,
+              type: extension === 'svg' ? 'svg' : 'canvas',
+            })
+          );
+
+          await exportInstance.download({
+            name: getExportFilename(),
+            extension: extension,
+          });
+
+          showToast(`Downloaded ${extension.toUpperCase()} (1024×1024)`);
+        } catch (err) {
+          console.error('Export failed:', err);
+          showToast('Export failed. Please try again.');
+        }
+      }
+
+      async function handleCopyImage() {
+        if (!getEncodedPayload()) return;
+
+        try {
+          const exportInstance = new QRCodeStyling(
+            buildQROptions({
+              width: 1024,
+              height: 1024,
+              margin: 36,
+              type: 'canvas',
+            })
+          );
+
+          const blob = await exportInstance.getRawData('png');
+          if (!blob) throw new Error('Unable to generate image');
+
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob }),
+            ]);
+            el.copyBtnText.textContent = 'Copied!';
+            showToast('QR image copied to clipboard');
+            setTimeout(() => {
+              el.copyBtnText.textContent = 'Copy Image';
+            }, 1800);
+          } else {
+            throw new Error('Clipboard image API unavailable');
+          }
+        } catch (err) {
+          console.warn('Clipboard copy failed:', err);
+          showToast('Browser blocked image copy — use Download PNG');
+        }
+      }
+
+      async function copyPayloadText() {
+        const text = getEncodedPayload();
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast('QR payload text copied');
+            return;
+          }
+        } catch {
+          // Fall back to execCommand below
+        }
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('QR payload text copied');
+        } catch {
+          showToast('Could not copy payload');
+        }
+        document.body.removeChild(temp);
+      }
+
+      // =========================================================================
+      // 9. Event Listeners
+      // =========================================================================
+
+      // Navigation tabs
+      el.navTabs.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      el.navJumps.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // QR Type switching
+      el.qrTypeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.qrType = btn.dataset.qrType;
+          updateQrTypeUI();
+          renderQR();
+        });
+      });
+
+      // Payload inputs
+      el.urlInput.addEventListener('input', (e) => { state.url = e.target.value; renderQR(); });
+      el.clearUrlBtn.addEventListener('click', () => { state.url = ''; el.urlInput.value = ''; el.urlInput.focus(); renderQR(); });
+      el.urlFixHttpsBtn.addEventListener('click', () => {
+        const trimmed = state.url.trim();
+        if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+          state.url = `https://${trimmed}`;
+          el.urlInput.value = state.url;
+          renderQR();
+          showToast('Added https:// to link');
+        }
+      });
+      el.wifiSsid.addEventListener('input', (e) => { state.wifiSsid = e.target.value; renderQR(); });
+      el.wifiPass.addEventListener('input', (e) => { state.wifiPass = e.target.value; renderQR(); });
+      el.wifiEnc.addEventListener('change', (e) => { state.wifiEnc = e.target.value; renderQR(); });
+      el.emailAddr.addEventListener('input', (e) => { state.emailAddr = e.target.value; renderQR(); });
+      el.emailSubject.addEventListener('input', (e) => { state.emailSubject = e.target.value; renderQR(); });
+      el.vcardName.addEventListener('input', (e) => { state.vcardName = e.target.value; renderQR(); });
+      el.vcardPhone.addEventListener('input', (e) => { state.vcardPhone = e.target.value; renderQR(); });
+      el.vcardEmail.addEventListener('input', (e) => { state.vcardEmail = e.target.value; renderQR(); });
+      el.vcardOrg.addEventListener('input', (e) => { state.vcardOrg = e.target.value; renderQR(); });
+      el.vcardTitle.addEventListener('input', (e) => { state.vcardTitle = e.target.value; renderQR(); });
+      el.phoneNumber.addEventListener('input', (e) => { state.phoneNumber = e.target.value; renderQR(); });
+      el.smsChannel.addEventListener('change', (e) => { state.smsChannel = e.target.value; renderQR(); });
+      el.smsPhone.addEventListener('input', (e) => { state.smsPhone = e.target.value; renderQR(); });
+      el.smsMessage.addEventListener('input', (e) => { state.smsMessage = e.target.value; renderQR(); });
+      el.locLat.addEventListener('input', (e) => { state.locLat = e.target.value; renderQR(); });
+      el.locLng.addEventListener('input', (e) => { state.locLng = e.target.value; renderQR(); });
+      el.locLabel.addEventListener('input', (e) => { state.locLabel = e.target.value; renderQR(); });
+      el.eventTitle.addEventListener('input', (e) => { state.eventTitle = e.target.value; renderQR(); });
+      el.eventStart.addEventListener('input', (e) => { state.eventStart = e.target.value; renderQR(); });
+      el.eventEnd.addEventListener('input', (e) => { state.eventEnd = e.target.value; renderQR(); });
+      el.eventLocation.addEventListener('input', (e) => { state.eventLocation = e.target.value; renderQR(); });
+      el.plainTextInput.addEventListener('input', (e) => { state.plainText = e.target.value; renderQR(); });
+
+      // Colors
+      el.fgColorPicker.addEventListener('input', (e) => {
+        state.fgColor = e.target.value.toUpperCase();
+        el.fgColorHex.value = state.fgColor;
+        renderQR();
+      });
+      el.fgColorHex.addEventListener('input', (e) => {
+        let val = e.target.value.trim();
+        if (val && !val.startsWith('#')) val = '#' + val;
+        if (isValidHex(val)) {
+          state.fgColor = val.toUpperCase();
+          el.fgColorPicker.value = state.fgColor;
+          renderQR();
+        }
+      });
+      el.fgColorHex.addEventListener('blur', () => { el.fgColorHex.value = state.fgColor.toUpperCase(); });
+
+      el.bgColorPicker.addEventListener('input', (e) => {
+        state.bgColor = e.target.value.toUpperCase();
+        el.bgColorHex.value = state.bgColor;
+        renderQR();
+      });
+      el.bgColorHex.addEventListener('input', (e) => {
+        let val = e.target.value.trim();
+        if (val && !val.startsWith('#')) val = '#' + val;
+        if (isValidHex(val)) {
+          state.bgColor = val.toUpperCase();
+          el.bgColorPicker.value = state.bgColor;
+          renderQR();
+        }
+      });
+      el.bgColorHex.addEventListener('blur', () => { el.bgColorHex.value = state.bgColor.toUpperCase(); });
+
+      el.transparentToggle.addEventListener('change', (e) => {
+        state.transparentBg = e.target.checked;
+        el.bgColorWrapper.classList.toggle('opacity-40', state.transparentBg);
+        el.bgColorWrapper.classList.toggle('pointer-events-none', state.transparentBg);
+        renderQR();
+      });
+
+      // Style buttons
+      el.dotStyleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.dotStyle = btn.dataset.dotStyle;
+          updateStyleButtons();
+          renderQR();
+        });
+      });
+
+      el.cornerStyleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cornerStyle = btn.dataset.cornerStyle;
+          updateStyleButtons();
+          renderQR();
+        });
+      });
+
+      // Shuffle curated style
+      el.randomizeBtn.addEventListener('click', () => {
+        const pick = STYLE_TEMPLATES[Math.floor(Math.random() * STYLE_TEMPLATES.length)];
+        state.fgColor = pick.fgColor;
+        state.bgColor = pick.bgColor;
+        state.transparentBg = pick.transparentBg;
+        state.dotStyle = pick.dotStyle;
+        state.cornerStyle = pick.cornerStyle;
+        syncAllControls();
+        showToast(`Shuffled to "${pick.name}"`);
+      });
+
+      // Logo upload & drag-and-drop on yellow card
+      function handleLogoFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Please upload PNG, SVG, JPG, or WebP');
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          showToast('Logo must be under 5 MB');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          state.logoDataUrl = event.target.result;
+          state.logoFileName = file.name;
+          updateLogoUI();
+          updateCompositedLogo(() => {
+            renderQR();
+            showToast('Logo added — ECC upgraded to High (H)');
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+
+      el.logoInput.addEventListener('change', (e) => handleLogoFile(e.target.files[0]));
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        el.logoDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.logoDropzone.classList.add('ring-4', 'ring-white');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        el.logoDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.logoDropzone.classList.remove('ring-4', 'ring-white');
+        });
+      });
+      el.logoDropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files[0];
+        handleLogoFile(file);
+      });
+
+      el.removeLogoBtn.addEventListener('click', () => {
+        state.logoDataUrl = '';
+        state.logoFileName = '';
+        updateLogoUI();
+        renderQR();
+        showToast('Logo removed');
+      });
+
+      el.logoSizeSlider.addEventListener('input', (e) => {
+        const pct = parseInt(e.target.value, 10);
+        state.logoSize = pct / 100;
+        el.logoSizeValue.textContent = `${pct}%`;
+        renderQR();
+      });
+
+      el.logoPaddingToggle.addEventListener('change', (e) => {
+        state.logoPadding = e.target.checked;
+        el.logoPaddingSliderWrap.classList.toggle('hidden', !state.logoPadding);
+        el.logoPaddingValue.textContent = state.logoPadding ? `${state.logoPaddingPx}px` : 'Off';
+        renderQR();
+      });
+
+      el.logoPaddingSlider.addEventListener('input', (e) => {
+        state.logoPaddingPx = parseInt(e.target.value, 10);
+        el.logoPaddingValue.textContent = `${state.logoPaddingPx}px`;
+        renderQR();
+      });
+
+      el.logoBackingToggle.addEventListener('change', (e) => {
+        state.logoBacking = e.target.checked;
+        updateLogoUI();
+        updateCompositedLogo(() => renderQR());
+      });
+
+      el.logoBackingShapeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.logoBackingShape = btn.dataset.backingShape;
+          updateLogoUI();
+          updateCompositedLogo(() => renderQR());
+        });
+      });
+
+      el.logoBackingColorPicker.addEventListener('input', (e) => {
+        state.logoBackingColor = e.target.value.toUpperCase();
+        el.logoBackingColorHex.textContent = state.logoBackingColor;
+        updateCompositedLogo(() => renderQR());
+      });
+
+      // Exports, Save, Reset & Footer Copy
+      el.downloadPngBtn.addEventListener('click', () => handleDownload('png'));
+      el.downloadSvgBtn.addEventListener('click', () => handleDownload('svg'));
+      el.copyImgBtn.addEventListener('click', handleCopyImage);
+      el.copyImgQuickBtn.addEventListener('click', handleCopyImage);
+
+      el.saveSnapshotBtn.addEventListener('click', saveCurrentQR);
+      el.bookmarkCardBtn.addEventListener('click', saveCurrentQR);
+      el.footerCopyUrlBtn.addEventListener('click', copyPayloadText);
+
+      el.historySearchInput.addEventListener('input', renderHistoryView);
+
+      el.clearHistoryBtn.addEventListener('click', () => {
+        setSavedItems([]);
+        renderHistoryView();
+        showToast('Saved history cleared');
+      });
+
+      el.resetBtn.addEventListener('click', () => {
+        state = { ...DEFAULT_STATE, url: '' };
+        syncAllControls();
+        switchTab('studio');
+        el.urlInput.focus();
+        showToast('Started a fresh QR code');
+      });
+
+      // =========================================================================
+      // 10. Theme Mode (Dark / Light) & Initialize App
+      // =========================================================================
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        el.themeIconSun.classList.toggle('hidden', !isDark);
+        el.themeIconMoon.classList.toggle('hidden', isDark);
+        el.themeToggleLabel.textContent = isDark ? 'Light' : 'Dark';
+        el.headerBrandLogo.src = isDark
+          ? 'Quick%20QR%20-%20Logo%20Files/Primary%20Logo/SVG/QuickQR-PrimaryLogo-Color.svg'
+          : 'Quick%20QR%20-%20Logo%20Files/Primary%20Logo/SVG/QuickQR-PrimaryLogo-Black.svg';
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      el.themeToggleBtn.addEventListener('click', () => {
+        const nextIsDark = !document.documentElement.classList.contains('dark');
+        applyTheme(nextIsDark ? 'dark' : 'light');
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        let savedTheme = 'dark';
+        try {
+          savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+        } catch {
+          savedTheme = 'dark';
+        }
+        applyTheme(savedTheme);
+        qrMountObserver.observe(el.qrMount, { childList: true, subtree: true });
+        renderTemplatesView();
+        el.savedCountBadge.textContent = String(getSavedItems().length);
+        syncAllControls();
+      });
+    })();
+  </script>
+</body>
+</html>
