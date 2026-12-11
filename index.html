@@ -6,8 +6,8 @@
   <title>QuickQR — Bento QR Studio</title>
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="Quick%20QR%20-%20Logo%20Files/Favicon/SVG/QuickQR-Favicon-Color.svg" />
-  <link rel="icon" type="image/png" href="Quick%20QR%20-%20Logo%20Files/Favicon/PNG/QuickQR-Favicon-Color.png" />
+  <link rel="icon" type="image/svg+xml" href="Quick%20QR%20-%20Logo%20Files/Favicon/SVG/Favicon%20-%20QuickQR.svg" />
+  <link rel="icon" type="image/png" href="Quick%20QR%20-%20Logo%20Files/Favicon/PNG/Favicon%20-%20QuickQR.png" />
 
   <!-- Custom Display Font -->
   <style>
@@ -209,36 +209,46 @@
               <!-- Dynamic Input Fields -->
               <div id="inputPanelUrl" class="space-y-1.5">
                 <label for="urlInput" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-900/80">Destination Link</label>
-                <div class="relative flex items-center">
+                <div class="relative flex items-center rounded-xl bg-white/95 border border-zinc-950/20 focus-within:ring-2 focus-within:ring-zinc-950 shadow-sm">
+                  <span class="pl-3.5 pr-0.5 text-sm font-medium text-zinc-950 select-none shrink-0">https://</span>
                   <input
                     id="urlInput"
-                    type="url"
-                    value="https://beacons.ai/ekddesigns"
-                    placeholder="https://your-website.com"
+                    type="text"
+                    inputmode="url"
+                    value="beacons.ai/ekddesigns"
+                    placeholder="your-website.com"
                     autocomplete="off"
                     spellcheck="false"
-                    class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-white/95 border border-zinc-950/20 text-sm font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-950 shadow-sm"
+                    class="w-full pl-0 pr-16 py-2.5 bg-transparent text-sm font-medium text-zinc-950 placeholder-zinc-400 focus:outline-none"
                   />
-                  <button
-                    id="clearUrlBtn"
-                    type="button"
-                    aria-label="Clear URL"
-                    class="absolute right-2 p-1 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/80 transition-colors"
-                  >
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M18 6 6 18M6 6l12 12"></path>
-                    </svg>
-                  </button>
+                  <div class="absolute right-2 flex items-center gap-0.5">
+                    <button
+                      id="copyUrlBtn"
+                      type="button"
+                      aria-label="Copy URL"
+                      title="Copy URL"
+                      class="p-1 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/80 transition-colors"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                      </svg>
+                    </button>
+                    <button
+                      id="clearUrlBtn"
+                      type="button"
+                      aria-label="Clear URL"
+                      title="Clear URL"
+                      class="p-1 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/80 transition-colors"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12"></path>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
                 <div id="urlCheckHint" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-950/10 text-[11px] font-semibold text-zinc-950">
                   <span id="urlCheckMessage"></span>
-                  <button
-                    id="urlFixHttpsBtn"
-                    type="button"
-                    class="hidden shrink-0 px-2 py-0.5 rounded-full bg-zinc-950 text-[#65d46e] text-[10px] font-bold hover:opacity-90 transition-opacity"
-                  >
-                    Add https://
-                  </button>
                 </div>
               </div>
 
@@ -570,16 +580,13 @@
                   <span id="copyBtnText">Copy Image</span>
                 </button>
               </div>
-
-              <!-- Signature Bottom Pill Handle -->
-              <div class="w-24 h-1 rounded-full bg-zinc-950 mx-auto mt-1"></div>
             </div>
           </section>
 
           <!-- Bottom Vibrant Yellow Card (Center Logo Upload — Mirrors "Add new (+)") -->
           <section
             id="logoDropzone"
-            class="relative rounded-[26px] bg-[#f2d84b] text-zinc-950 p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all"
+            class="relative rounded-[26px] bg-[#f2d84b] text-zinc-950 p-5 sm:p-6 flex flex-col justify-between gap-3 transition-all"
           >
             <!-- Top Row: Status Pill & ECC Badge -->
             <div class="flex items-center justify-between gap-2">
@@ -659,27 +666,20 @@
                   id="logoSizeSlider"
                   type="range"
                   min="15"
-                  max="65"
+                  max="45"
                   value="40"
                   class="w-full h-1.5 bg-zinc-950/25 rounded-lg appearance-none cursor-pointer accent-zinc-950"
                 />
-                <p id="logoSizeWarning" class="hidden text-[11px] font-bold text-red-900 bg-red-950/10 rounded-lg px-2 py-1">
-                  Logo may be too large to scan reliably (recommended &le; 45%).
-                </p>
               </div>
 
               <!-- Logo Padding Option -->
-              <div class="space-y-1.5 pt-1 border-t border-zinc-950/15">
+              <div class="space-y-1.5 pt-1.5 border-t border-zinc-950/15">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="logoPaddingToggle" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold">
-                    <input
-                      id="logoPaddingToggle"
-                      type="checkbox"
-                      class="w-4 h-4 rounded accent-zinc-950 cursor-pointer"
-                    />
+                  <label for="logoPaddingToggle" class="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs font-bold">
+                    <input id="logoPaddingToggle" type="checkbox" class="sr-only peer" />
+                    <span class="relative w-9 h-5 rounded-full bg-zinc-950/20 border border-zinc-950/35 peer-checked:bg-zinc-950 peer-checked:border-zinc-950 peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-950 transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3.5 after:h-3.5 after:rounded-full after:bg-zinc-950 peer-checked:after:bg-[#f2d84b] peer-checked:after:translate-x-4 after:transition-all"></span>
                     <span>Add Logo Padding</span>
                   </label>
-                  <span id="logoPaddingValue" class="text-[11px] font-mono font-bold text-zinc-900/75">Off</span>
                 </div>
                 <div id="logoPaddingSliderWrap" class="hidden">
                   <input
@@ -694,18 +694,23 @@
                 </div>
               </div>
 
+              <!-- Match Theme Color Option -->
+              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-950/15">
+                <label for="logoMatchThemeToggle" class="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs font-bold">
+                  <input id="logoMatchThemeToggle" type="checkbox" class="sr-only peer" />
+                  <span class="relative w-9 h-5 rounded-full bg-zinc-950/20 border border-zinc-950/35 peer-checked:bg-zinc-950 peer-checked:border-zinc-950 peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-950 transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3.5 after:h-3.5 after:rounded-full after:bg-zinc-950 peer-checked:after:bg-[#f2d84b] peer-checked:after:translate-x-4 after:transition-all"></span>
+                  <span>Match Theme Color</span>
+                </label>
+              </div>
+
               <!-- Solid Backing Option -->
-              <div class="space-y-2 pt-1 border-t border-zinc-950/15">
+              <div class="space-y-2 pt-1.5 border-t border-zinc-950/15">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="logoBackingToggle" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold">
-                    <input
-                      id="logoBackingToggle"
-                      type="checkbox"
-                      class="w-4 h-4 rounded accent-zinc-950 cursor-pointer"
-                    />
+                  <label for="logoBackingToggle" class="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs font-bold">
+                    <input id="logoBackingToggle" type="checkbox" class="sr-only peer" />
+                    <span class="relative w-9 h-5 rounded-full bg-zinc-950/20 border border-zinc-950/35 peer-checked:bg-zinc-950 peer-checked:border-zinc-950 peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-950 transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3.5 after:h-3.5 after:rounded-full after:bg-zinc-950 peer-checked:after:bg-[#f2d84b] peer-checked:after:translate-x-4 after:transition-all"></span>
                     <span>Solid Backing</span>
                   </label>
-                  <span id="logoBackingStatus" class="text-[11px] font-mono font-bold text-zinc-900/75">Off</span>
                 </div>
 
                 <div id="logoBackingControls" class="hidden flex items-center justify-between gap-2">
@@ -727,9 +732,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Signature Bottom Pill Handle -->
-            <div class="w-24 h-1 rounded-full bg-zinc-950 mx-auto"></div>
           </section>
 
         </div>
@@ -1008,13 +1010,22 @@
       </div>
 
       <div class="flex items-center gap-4 text-zinc-500 dark:text-zinc-400">
-        <button id="footerCopyUrlBtn" type="button" class="hover:text-[#2f9e44] dark:hover:text-[#65d46e] transition-colors flex items-center gap-1.5" title="Copy current QR data">
+        <a
+          href="https://gurshaplus.com/ekddesigns"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-[#2f9e44] dark:hover:text-[#65d46e] transition-colors flex items-center gap-1.5"
+          title="Support QuickQR"
+        >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+            <line x1="6" y1="2" x2="6" y2="4"></line>
+            <line x1="10" y1="2" x2="10" y2="4"></line>
+            <line x1="14" y1="2" x2="14" y2="4"></line>
           </svg>
-          <span>COPY PAYLOAD</span>
-        </button>
+          <span>BUY ME A COFFEE</span>
+        </a>
       </div>
 
       <div class="text-zinc-500">
@@ -1055,7 +1066,7 @@
 
       const DEFAULT_STATE = {
         qrType: 'url',                // 'url' | 'wifi' | 'email' | 'vcard' | 'phone' | 'sms' | 'location' | 'event' | 'text'
-        url: 'https://beacons.ai/ekddesigns',
+        url: 'beacons.ai/ekddesigns',
         wifiSsid: '',
         wifiPass: '',
         wifiEnc: 'WPA',
@@ -1091,6 +1102,7 @@
         logoBacking: false,
         logoBackingShape: 'circle', // 'circle' | 'rounded' | 'square'
         logoBackingColor: '#FFFFFF',
+        logoMatchTheme: false,
       };
 
       const STYLE_TEMPLATES = [
@@ -1259,7 +1271,7 @@
         bookmarkCardBtn: document.getElementById('bookmarkCardBtn'),
         clearHistoryBtn: document.getElementById('clearHistoryBtn'),
         randomizeBtn: document.getElementById('randomizeBtn'),
-        footerCopyUrlBtn: document.getElementById('footerCopyUrlBtn'),
+        copyUrlBtn: document.getElementById('copyUrlBtn'),
 
         qrTypeBtns: document.querySelectorAll('.qr-type-btn'),
         inputPanelUrl: document.getElementById('inputPanelUrl'),
@@ -1276,7 +1288,6 @@
         clearUrlBtn: document.getElementById('clearUrlBtn'),
         urlCheckHint: document.getElementById('urlCheckHint'),
         urlCheckMessage: document.getElementById('urlCheckMessage'),
-        urlFixHttpsBtn: document.getElementById('urlFixHttpsBtn'),
         wifiSsid: document.getElementById('wifiSsid'),
         wifiPass: document.getElementById('wifiPass'),
         wifiEnc: document.getElementById('wifiEnc'),
@@ -1320,17 +1331,15 @@
         removeLogoBtn: document.getElementById('removeLogoBtn'),
         logoSizeSlider: document.getElementById('logoSizeSlider'),
         logoSizeValue: document.getElementById('logoSizeValue'),
-        logoSizeWarning: document.getElementById('logoSizeWarning'),
         logoPaddingToggle: document.getElementById('logoPaddingToggle'),
         logoPaddingSliderWrap: document.getElementById('logoPaddingSliderWrap'),
         logoPaddingSlider: document.getElementById('logoPaddingSlider'),
-        logoPaddingValue: document.getElementById('logoPaddingValue'),
         logoBackingToggle: document.getElementById('logoBackingToggle'),
-        logoBackingStatus: document.getElementById('logoBackingStatus'),
         logoBackingControls: document.getElementById('logoBackingControls'),
         logoBackingShapeBtns: document.querySelectorAll('.logo-backing-shape-btn'),
         logoBackingColorPicker: document.getElementById('logoBackingColorPicker'),
         logoBackingColorHex: document.getElementById('logoBackingColorHex'),
+        logoMatchThemeToggle: document.getElementById('logoMatchThemeToggle'),
         logoModeOff: document.getElementById('logoModeOff'),
         logoModeOn: document.getElementById('logoModeOn'),
         eccBadge: document.getElementById('eccBadge'),
@@ -1408,7 +1417,8 @@
        */
       function getEncodedPayloadForState(s) {
         if (s.qrType === 'url') {
-          return (s.url || '').trim();
+          const val = (s.url || '').trim().replace(/^https?:\/\//i, '');
+          return val ? `https://${val}` : '';
         }
         if (s.qrType === 'wifi') {
           const ssid = (s.wifiSsid || '').trim();
@@ -1507,31 +1517,21 @@
       }
 
       function updateUrlHint() {
-        const raw = state.url.trim();
+        const raw = state.url.trim().replace(/^https?:\/\//i, '');
         if (state.qrType !== 'url' || !raw) {
           el.urlCheckHint.classList.add('hidden');
           el.urlCheckHint.classList.remove('flex');
           return;
         }
 
-        const hasScheme = /^https?:\/\//i.test(raw);
-        if (!hasScheme) {
-          el.urlCheckMessage.textContent = 'Missing https:// — phones may not open this as a link.';
-          el.urlFixHttpsBtn.classList.remove('hidden');
-          el.urlCheckHint.classList.remove('hidden');
-          el.urlCheckHint.classList.add('flex');
-          return;
-        }
-
         try {
-          const parsed = new URL(raw);
+          const parsed = new URL(`https://${raw}`);
           const validHost = parsed.hostname === 'localhost' || parsed.hostname.includes('.');
           if (!validHost) throw new Error('Invalid host');
           el.urlCheckHint.classList.add('hidden');
           el.urlCheckHint.classList.remove('flex');
         } catch {
-          el.urlCheckMessage.textContent = 'Check link format (e.g. https://example.com).';
-          el.urlFixHttpsBtn.classList.add('hidden');
+          el.urlCheckMessage.textContent = 'Check link format (e.g. your-website.com).';
           el.urlCheckHint.classList.remove('hidden');
           el.urlCheckHint.classList.add('flex');
         }
@@ -1571,13 +1571,8 @@
           }
         }
 
-        // ECC recovery metric & logo size warning
+        // ECC recovery metric
         const hasLogo = Boolean(state.logoDataUrl);
-        const isLogoOversized = hasLogo && state.logoSize > 0.45;
-        el.logoSizeWarning.classList.toggle('hidden', !isLogoOversized);
-        if (isLogoOversized) {
-          warnings.push('Logo may be too large to scan (keep at 45% or under).');
-        }
 
         if (hasLogo) {
           el.eccLevelShort.textContent = 'LVL H';
@@ -1607,7 +1602,7 @@
         const hasLogo = Boolean(s.logoDataUrl);
         const activeLogoUrl = overrides.imageUrl !== undefined
           ? overrides.imageUrl
-          : (s === state && s.logoBacking && compositedLogoDataUrl ? compositedLogoDataUrl : s.logoDataUrl);
+          : (s === state && (s.logoBacking || s.logoMatchTheme) && compositedLogoDataUrl ? compositedLogoDataUrl : s.logoDataUrl);
         const cornerDotType = s.cornerStyle === 'square' ? 'square' : 'dot';
         const targetWidth = overrides.width || 280;
         const scaledLogoMargin = s.logoPadding
@@ -1675,7 +1670,10 @@
         el.downloadSvgBtn.disabled = !hasData;
         el.copyImgBtn.disabled = !hasData;
         el.copyImgQuickBtn.disabled = !hasData;
-        el.clearUrlBtn.classList.toggle('hidden', state.url.trim().length === 0);
+        const trimmedUrl = state.url.trim();
+        const isUrlEmpty = trimmedUrl.length === 0 || trimmedUrl === 'https://' || trimmedUrl === 'http://';
+        el.clearUrlBtn.classList.toggle('hidden', isUrlEmpty);
+        el.copyUrlBtn.classList.toggle('hidden', isUrlEmpty);
         updateUrlHint();
 
         // Checkerboard background when transparent mode is enabled
@@ -1777,10 +1775,73 @@
         });
       }
 
+      function recolorSvgDataUrl(dataUrl, color) {
+        try {
+          let svgText = '';
+          if (dataUrl.startsWith('data:image/svg+xml;base64,')) {
+            const b64 = dataUrl.slice('data:image/svg+xml;base64,'.length);
+            svgText = decodeURIComponent(escape(atob(b64)));
+          } else if (dataUrl.startsWith('data:image/svg+xml,')) {
+            svgText = decodeURIComponent(dataUrl.slice('data:image/svg+xml,'.length));
+          } else if (dataUrl.includes(',')) {
+            svgText = decodeURIComponent(dataUrl.split(',')[1]);
+          }
+          if (!svgText) return dataUrl;
+
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(svgText, 'image/svg+xml');
+          const svg = doc.documentElement;
+          if (!svg || svg.nodeName.toLowerCase() !== 'svg') return dataUrl;
+
+          // Override embedded <style> fill/stroke colors except 'none' / 'transparent'
+          svg.querySelectorAll('style').forEach((styleEl) => {
+            styleEl.textContent = styleEl.textContent
+              .replace(/(fill\s*:\s*)(?!none|transparent)[^;}\s]+/gi, `$1${color}`)
+              .replace(/(stroke\s*:\s*)(?!none|transparent)[^;}\s]+/gi, `$1${color}`);
+          });
+
+          svg.setAttribute('fill', color);
+          svg.querySelectorAll('path, circle, rect, polygon, polyline, ellipse, line, g').forEach((node) => {
+            const f = node.getAttribute('fill');
+            if (f && f !== 'none' && f !== 'transparent') {
+              node.setAttribute('fill', color);
+            }
+            const s = node.getAttribute('stroke');
+            if (s && s !== 'none' && s !== 'transparent') {
+              node.setAttribute('stroke', color);
+            }
+            if (node.style && node.style.fill && node.style.fill !== 'none' && node.style.fill !== 'transparent') {
+              node.style.fill = color;
+            }
+            if (node.style && node.style.stroke && node.style.stroke !== 'none' && node.style.stroke !== 'transparent') {
+              node.style.stroke = color;
+            }
+          });
+
+          const serialized = new XMLSerializer().serializeToString(svg);
+          return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
+        } catch {
+          return dataUrl;
+        }
+      }
+
       function updateCompositedLogo(onReady) {
-        if (!state.logoDataUrl || !state.logoBacking) {
+        if (!state.logoDataUrl || (!state.logoBacking && !state.logoMatchTheme)) {
           compositedLogoDataUrl = '';
           if (state.logoDataUrl) el.logoPreviewThumb.src = state.logoDataUrl;
+          if (onReady) onReady();
+          return;
+        }
+
+        const isSvg = state.logoDataUrl.startsWith('data:image/svg+xml');
+        const tintedSvgUrl = (isSvg && state.logoMatchTheme)
+          ? recolorSvgDataUrl(state.logoDataUrl, state.fgColor)
+          : state.logoDataUrl;
+
+        // Pure SVG recolor without backing needs no rasterization
+        if (isSvg && state.logoMatchTheme && !state.logoBacking) {
+          compositedLogoDataUrl = tintedSvgUrl;
+          el.logoPreviewThumb.src = compositedLogoDataUrl;
           if (onReady) onReady();
           return;
         }
@@ -1793,34 +1854,60 @@
           canvas.height = size;
           const ctx = canvas.getContext('2d');
 
-          ctx.fillStyle = state.logoBackingColor || '#FFFFFF';
-          ctx.beginPath();
-          if (state.logoBackingShape === 'circle') {
-            ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-          } else if (state.logoBackingShape === 'rounded') {
-            const r = 112;
-            ctx.moveTo(r, 0);
-            ctx.lineTo(size - r, 0);
-            ctx.quadraticCurveTo(size, 0, size, r);
-            ctx.lineTo(size, size - r);
-            ctx.quadraticCurveTo(size, size, size - r, size);
-            ctx.lineTo(r, size);
-            ctx.quadraticCurveTo(0, size, 0, size - r);
-            ctx.lineTo(0, r);
-            ctx.quadraticCurveTo(0, 0, r, 0);
-          } else {
-            ctx.rect(0, 0, size, size);
-          }
-          ctx.closePath();
-          ctx.fill();
+          // Helper to draw either the original image or a tinted raster version
+          const drawLogoInto = (targetCtx, x, y, w, h) => {
+            if (!isSvg && state.logoMatchTheme) {
+              const tintCanvas = document.createElement('canvas');
+              tintCanvas.width = size;
+              tintCanvas.height = size;
+              const tCtx = tintCanvas.getContext('2d');
+              tCtx.drawImage(img, x, y, w, h);
+              tCtx.globalCompositeOperation = 'source-in';
+              tCtx.fillStyle = state.fgColor || '#111827';
+              tCtx.fillRect(0, 0, size, size);
+              targetCtx.drawImage(tintCanvas, 0, 0);
+            } else {
+              targetCtx.drawImage(img, x, y, w, h);
+            }
+          };
 
-          const maxDim = size * 0.68;
-          const w = img.naturalWidth || maxDim;
-          const h = img.naturalHeight || maxDim;
-          const scale = Math.min(maxDim / w, maxDim / h);
-          const drawW = w * scale;
-          const drawH = h * scale;
-          ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+          if (state.logoBacking) {
+            ctx.fillStyle = state.logoBackingColor || '#FFFFFF';
+            ctx.beginPath();
+            if (state.logoBackingShape === 'circle') {
+              ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+            } else if (state.logoBackingShape === 'rounded') {
+              const r = 112;
+              ctx.moveTo(r, 0);
+              ctx.lineTo(size - r, 0);
+              ctx.quadraticCurveTo(size, 0, size, r);
+              ctx.lineTo(size, size - r);
+              ctx.quadraticCurveTo(size, size, size - r, size);
+              ctx.lineTo(r, size);
+              ctx.quadraticCurveTo(0, size, 0, size - r);
+              ctx.lineTo(0, r);
+              ctx.quadraticCurveTo(0, 0, r, 0);
+            } else {
+              ctx.rect(0, 0, size, size);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            const maxDim = size * 0.68;
+            const w = img.naturalWidth || maxDim;
+            const h = img.naturalHeight || maxDim;
+            const scale = Math.min(maxDim / w, maxDim / h);
+            const drawW = w * scale;
+            const drawH = h * scale;
+            drawLogoInto(ctx, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+          } else {
+            const w = img.naturalWidth || size;
+            const h = img.naturalHeight || size;
+            const scale = Math.min(size / w, size / h);
+            const drawW = w * scale;
+            const drawH = h * scale;
+            drawLogoInto(ctx, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+          }
 
           compositedLogoDataUrl = canvas.toDataURL('image/png');
           el.logoPreviewThumb.src = compositedLogoDataUrl;
@@ -1830,7 +1917,7 @@
           compositedLogoDataUrl = '';
           if (onReady) onReady();
         };
-        img.src = state.logoDataUrl;
+        img.src = tintedSvgUrl;
       }
 
       function updateLogoUI() {
@@ -1839,7 +1926,7 @@
         el.logoActivePanel.classList.toggle('hidden', !hasLogo);
 
         if (hasLogo) {
-          el.logoPreviewThumb.src = state.logoBacking && compositedLogoDataUrl
+          el.logoPreviewThumb.src = (state.logoBacking || state.logoMatchTheme) && compositedLogoDataUrl
             ? compositedLogoDataUrl
             : state.logoDataUrl;
           el.logoFileName.textContent = state.logoFileName || 'Uploaded logo';
@@ -1862,13 +1949,13 @@
         el.logoPaddingToggle.checked = state.logoPadding;
         el.logoPaddingSlider.value = String(state.logoPaddingPx);
         el.logoPaddingSliderWrap.classList.toggle('hidden', !state.logoPadding);
-        el.logoPaddingValue.textContent = state.logoPadding ? `${state.logoPaddingPx}px` : 'Off';
 
         el.logoBackingToggle.checked = state.logoBacking;
         el.logoBackingControls.classList.toggle('hidden', !state.logoBacking);
-        el.logoBackingStatus.textContent = state.logoBacking ? state.logoBackingShape : 'Off';
         el.logoBackingColorPicker.value = state.logoBackingColor;
         el.logoBackingColorHex.textContent = state.logoBackingColor.toUpperCase();
+
+        el.logoMatchThemeToggle.checked = state.logoMatchTheme;
 
         el.logoBackingShapeBtns.forEach((btn) => {
           const active = btn.dataset.backingShape === state.logoBackingShape;
@@ -1880,6 +1967,7 @@
       }
 
       function syncAllControls() {
+        state.url = (state.url || '').replace(/^https?:\/\//i, '');
         el.urlInput.value = state.url;
         el.wifiSsid.value = state.wifiSsid;
         el.wifiPass.value = state.wifiPass;
@@ -1974,6 +2062,9 @@
             state.dotStyle = tpl.dotStyle;
             state.cornerStyle = tpl.cornerStyle;
             syncAllControls();
+            if (state.logoDataUrl && state.logoMatchTheme) {
+              updateCompositedLogo(() => renderQR());
+            }
             switchTab('studio');
             showToast(`Applied "${tpl.name}" template`);
           });
@@ -2263,16 +2354,17 @@
       });
 
       // Payload inputs
-      el.urlInput.addEventListener('input', (e) => { state.url = e.target.value; renderQR(); });
-      el.clearUrlBtn.addEventListener('click', () => { state.url = ''; el.urlInput.value = ''; el.urlInput.focus(); renderQR(); });
-      el.urlFixHttpsBtn.addEventListener('click', () => {
-        const trimmed = state.url.trim();
-        if (trimmed && !/^https?:\/\//i.test(trimmed)) {
-          state.url = `https://${trimmed}`;
-          el.urlInput.value = state.url;
-          renderQR();
-          showToast('Added https:// to link');
-        }
+      el.urlInput.addEventListener('input', (e) => {
+        const cleaned = e.target.value.replace(/^https?:\/\//i, '');
+        if (cleaned !== e.target.value) e.target.value = cleaned;
+        state.url = cleaned;
+        renderQR();
+      });
+      el.clearUrlBtn.addEventListener('click', () => {
+        state.url = '';
+        el.urlInput.value = '';
+        el.urlInput.focus();
+        renderQR();
       });
       el.wifiSsid.addEventListener('input', (e) => { state.wifiSsid = e.target.value; renderQR(); });
       el.wifiPass.addEventListener('input', (e) => { state.wifiPass = e.target.value; renderQR(); });
@@ -2301,7 +2393,11 @@
       el.fgColorPicker.addEventListener('input', (e) => {
         state.fgColor = e.target.value.toUpperCase();
         el.fgColorHex.value = state.fgColor;
-        renderQR();
+        if (state.logoDataUrl && state.logoMatchTheme) {
+          updateCompositedLogo(() => renderQR());
+        } else {
+          renderQR();
+        }
       });
       el.fgColorHex.addEventListener('input', (e) => {
         let val = e.target.value.trim();
@@ -2309,7 +2405,11 @@
         if (isValidHex(val)) {
           state.fgColor = val.toUpperCase();
           el.fgColorPicker.value = state.fgColor;
-          renderQR();
+          if (state.logoDataUrl && state.logoMatchTheme) {
+            updateCompositedLogo(() => renderQR());
+          } else {
+            renderQR();
+          }
         }
       });
       el.fgColorHex.addEventListener('blur', () => { el.fgColorHex.value = state.fgColor.toUpperCase(); });
@@ -2354,16 +2454,49 @@
         });
       });
 
-      // Shuffle curated style
+      // Shuffle randomized scannable style
+      function hslToHex(h, s, l) {
+        s /= 100;
+        l /= 100;
+        const a = s * Math.min(l, 1 - l);
+        const f = (n) => {
+          const k = (n + h / 30) % 12;
+          const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+          return Math.round(255 * color).toString(16).padStart(2, '0');
+        };
+        return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+      }
+
       el.randomizeBtn.addEventListener('click', () => {
-        const pick = STYLE_TEMPLATES[Math.floor(Math.random() * STYLE_TEMPLATES.length)];
-        state.fgColor = pick.fgColor;
-        state.bgColor = pick.bgColor;
-        state.transparentBg = pick.transparentBg;
-        state.dotStyle = pick.dotStyle;
-        state.cornerStyle = pick.cornerStyle;
+        const dotOptions = ['square', 'rounded', 'dots'];
+        const cornerOptions = ['square', 'extra-rounded', 'dot'];
+
+        // Pick a fresh dot & corner combination
+        let nextDot = dotOptions[Math.floor(Math.random() * dotOptions.length)];
+        let nextCorner = cornerOptions[Math.floor(Math.random() * cornerOptions.length)];
+        if (nextDot === state.dotStyle && nextCorner === state.cornerStyle) {
+          nextDot = dotOptions[(dotOptions.indexOf(nextDot) + 1) % dotOptions.length];
+        }
+
+        // Generate a random, high-contrast, scannable color pair
+        const fgHue = Math.floor(Math.random() * 360);
+        const fgSat = 45 + Math.floor(Math.random() * 45);
+        const fgLight = 12 + Math.floor(Math.random() * 18);
+        const useNeutralBg = Math.random() < 0.35;
+        const bgHue = useNeutralBg ? fgHue : (fgHue + 120 + Math.floor(Math.random() * 120)) % 360;
+        const bgSat = useNeutralBg ? 10 + Math.floor(Math.random() * 20) : 35 + Math.floor(Math.random() * 45);
+        const bgLight = 93 + Math.floor(Math.random() * 7);
+
+        state.fgColor = hslToHex(fgHue, fgSat, fgLight);
+        state.bgColor = hslToHex(bgHue, bgSat, bgLight);
+        state.transparentBg = false;
+        state.dotStyle = nextDot;
+        state.cornerStyle = nextCorner;
         syncAllControls();
-        showToast(`Shuffled to "${pick.name}"`);
+        if (state.logoDataUrl && state.logoMatchTheme) {
+          updateCompositedLogo(() => renderQR());
+        }
+        showToast('Shuffled to a random style');
       });
 
       // Logo upload & drag-and-drop on yellow card
@@ -2427,13 +2560,11 @@
       el.logoPaddingToggle.addEventListener('change', (e) => {
         state.logoPadding = e.target.checked;
         el.logoPaddingSliderWrap.classList.toggle('hidden', !state.logoPadding);
-        el.logoPaddingValue.textContent = state.logoPadding ? `${state.logoPaddingPx}px` : 'Off';
         renderQR();
       });
 
       el.logoPaddingSlider.addEventListener('input', (e) => {
         state.logoPaddingPx = parseInt(e.target.value, 10);
-        el.logoPaddingValue.textContent = `${state.logoPaddingPx}px`;
         renderQR();
       });
 
@@ -2457,6 +2588,12 @@
         updateCompositedLogo(() => renderQR());
       });
 
+      el.logoMatchThemeToggle.addEventListener('change', (e) => {
+        state.logoMatchTheme = e.target.checked;
+        updateLogoUI();
+        updateCompositedLogo(() => renderQR());
+      });
+
       // Exports, Save, Reset & Footer Copy
       el.downloadPngBtn.addEventListener('click', () => handleDownload('png'));
       el.downloadSvgBtn.addEventListener('click', () => handleDownload('svg'));
@@ -2465,7 +2602,7 @@
 
       el.saveSnapshotBtn.addEventListener('click', saveCurrentQR);
       el.bookmarkCardBtn.addEventListener('click', saveCurrentQR);
-      el.footerCopyUrlBtn.addEventListener('click', copyPayloadText);
+      el.copyUrlBtn.addEventListener('click', copyPayloadText);
 
       el.historySearchInput.addEventListener('input', renderHistoryView);
 
