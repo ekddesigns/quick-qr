@@ -460,11 +460,12 @@
                 id="bookmarkCardBtn"
                 type="button"
                 aria-label="Save QR to history"
+                aria-pressed="false"
                 title="Save QR to history"
                 class="p-2.5 rounded-full hover:bg-zinc-950/10 text-zinc-950 transition-colors"
               >
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17l-7-4-7 4V4z"></path>
+                <svg id="bookmarkCardIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
                 </svg>
               </button>
             </div>
@@ -538,13 +539,13 @@
             </div>
 
             <!-- Scanability Warning Banner -->
-            <div id="scanWarningBanner" class="hidden items-start gap-2 rounded-xl bg-amber-50 border border-amber-300/80 px-3 py-2 text-[11px] font-semibold text-amber-950">
-              <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <div id="scanWarningBanner" class="hidden items-center justify-center gap-2 rounded-xl bg-amber-50 border border-amber-300/80 px-3 py-2 text-[11px] font-semibold text-amber-950 text-center">
+              <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
                 <path d="M12 9v4"></path>
                 <path d="M12 17h.01"></path>
               </svg>
-              <span id="scanWarningText"></span>
+              <span id="scanWarningText" class="leading-snug"></span>
             </div>
 
             <!-- Export Meta & Action Buttons -->
@@ -766,11 +767,27 @@
 
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
               <h2 class="font-display text-3xl sm:text-[32px] font-extrabold tracking-tight">Appearance</h2>
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1 rounded-full border border-white/35 text-[11px] font-medium hover:border-white/70 transition-colors">
-                <input id="transparentToggle" type="checkbox" class="sr-only peer" />
-                <span class="w-2.5 h-2.5 rounded-full border border-white/70 peer-checked:bg-[#65d46e] peer-checked:border-[#65d46e] transition-colors"></span>
-                <span>Transparent</span>
-              </label>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  id="invertColorsBtn"
+                  type="button"
+                  title="Swap foreground and background colors"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/35 text-[11px] font-medium hover:border-white/70 hover:bg-white/10 active:scale-95 transition-all"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3 4 7l4 4"></path>
+                    <path d="M4 7h16"></path>
+                    <path d="m16 21 4-4-4-4"></path>
+                    <path d="M20 17H4"></path>
+                  </svg>
+                  <span>Invert</span>
+                </button>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1 rounded-full border border-white/35 text-[11px] font-medium hover:border-white/70 transition-colors">
+                  <input id="transparentToggle" type="checkbox" class="sr-only peer" />
+                  <span class="w-2.5 h-2.5 rounded-full border border-white/70 peer-checked:bg-[#65d46e] peer-checked:border-[#65d46e] transition-colors"></span>
+                  <span>Transparent</span>
+                </label>
+              </div>
             </div>
 
             <!-- Colors Row -->
@@ -1269,6 +1286,7 @@
         headerBrandLogo: document.getElementById('headerBrandLogo'),
         saveSnapshotBtn: document.getElementById('saveSnapshotBtn'),
         bookmarkCardBtn: document.getElementById('bookmarkCardBtn'),
+        bookmarkCardIcon: document.getElementById('bookmarkCardIcon'),
         clearHistoryBtn: document.getElementById('clearHistoryBtn'),
         randomizeBtn: document.getElementById('randomizeBtn'),
         copyUrlBtn: document.getElementById('copyUrlBtn'),
@@ -1317,6 +1335,7 @@
         bgColorPicker: document.getElementById('bgColorPicker'),
         bgColorHex: document.getElementById('bgColorHex'),
         bgColorWrapper: document.getElementById('bgColorWrapper'),
+        invertColorsBtn: document.getElementById('invertColorsBtn'),
         transparentToggle: document.getElementById('transparentToggle'),
 
         dotStyleBtns: document.querySelectorAll('.dot-style-btn'),
@@ -1563,7 +1582,7 @@
             warnings.push('Low contrast — increase difference between foreground and background colors.');
           } else if (isInverted) {
             el.contrastStatusDot.className = 'w-2 h-2 rounded-full bg-[#f2d84b]';
-            warnings.push('Light-on-dark colors: some older phone cameras struggle to scan inverted QR codes.');
+            warnings.push('Light-on-dark colors may be harder for older cameras to scan.');
           } else if (ratio < 4.5) {
             el.contrastStatusDot.className = 'w-2 h-2 rounded-full bg-[#f2d84b]';
           } else {
@@ -1690,6 +1709,7 @@
         }
 
         updateMetrics();
+        updateBookmarkIcon();
 
         if (!hasData) {
           el.qrMount.classList.add('hidden');
@@ -2085,6 +2105,35 @@
         }
       }
 
+      function isCurrentQRSaved() {
+        const payload = getEncodedPayload();
+        if (!payload) return false;
+        const items = getSavedItems();
+        return items.some((item) => {
+          const s = { ...DEFAULT_STATE, ...item.state };
+          return (
+            getEncodedPayloadForState(s) === payload &&
+            s.fgColor === state.fgColor &&
+            s.bgColor === state.bgColor &&
+            s.transparentBg === state.transparentBg &&
+            s.dotStyle === state.dotStyle &&
+            s.cornerStyle === state.cornerStyle &&
+            s.logoDataUrl === state.logoDataUrl &&
+            s.logoBacking === state.logoBacking &&
+            s.logoBackingShape === state.logoBackingShape &&
+            s.logoBackingColor === state.logoBackingColor
+          );
+        });
+      }
+
+      function updateBookmarkIcon() {
+        if (!el.bookmarkCardIcon) return;
+        const saved = isCurrentQRSaved();
+        el.bookmarkCardIcon.setAttribute('fill', saved ? 'currentColor' : 'none');
+        el.bookmarkCardBtn.setAttribute('aria-pressed', String(saved));
+        el.bookmarkCardBtn.title = saved ? 'Saved in history' : 'Save QR to history';
+      }
+
       function setSavedItems(items) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -2092,6 +2141,7 @@
           showToast('Storage full — remove an old saved QR first');
         }
         el.savedCountBadge.textContent = String(items.length);
+        updateBookmarkIcon();
       }
 
       function saveCurrentQR() {
@@ -2429,6 +2479,18 @@
         }
       });
       el.bgColorHex.addEventListener('blur', () => { el.bgColorHex.value = state.bgColor.toUpperCase(); });
+
+      el.invertColorsBtn.addEventListener('click', () => {
+        const prevFg = state.fgColor;
+        state.fgColor = state.bgColor;
+        state.bgColor = prevFg;
+        el.fgColorPicker.value = state.fgColor;
+        el.fgColorHex.value = state.fgColor.toUpperCase();
+        el.bgColorPicker.value = state.bgColor;
+        el.bgColorHex.value = state.bgColor.toUpperCase();
+        renderQR();
+        showToast('Swapped foreground & background colors');
+      });
 
       el.transparentToggle.addEventListener('change', (e) => {
         state.transparentBg = e.target.checked;
