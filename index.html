@@ -67,6 +67,34 @@
 
   <!-- Client-side QR Code Styling Library (Local Offline Bundle) -->
   <script src="qr-code-styling.js"></script>
+  <style>
+    #mobileMenuBtn {
+      anchor-name: --mobile-menu-btn;
+    }
+    @media (max-width: 767px) {
+      #headerMenu[popover]:not(:popover-open) {
+        display: none;
+      }
+      #headerMenu[popover]:popover-open {
+        display: flex;
+      }
+      #headerMenu[popover] {
+        position: fixed;
+        inset: auto;
+        inset-block-start: 3.75rem;
+        inset-block-start: anchor(--mobile-menu-btn bottom);
+        inset-inline-end: 1rem;
+        margin-block-start: 0.5rem;
+        inline-size: min(85dvw, 17rem);
+        max-inline-size: calc(100dvw - 2rem);
+        max-block-size: calc(100dvh - 5rem);
+        overflow: auto;
+      }
+      #headerMenu[popover]::backdrop {
+        background: rgb(0 0 0 / 0.25);
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen bg-zinc-100 dark:bg-[#0a0b0c] text-zinc-900 dark:text-zinc-100 font-sans flex flex-col selection:bg-[#65d46e] selection:text-black transition-colors duration-200">
 
@@ -76,96 +104,127 @@
     <!-- =================================================================== -->
     <!-- HEADER BAR                                                          -->
     <!-- =================================================================== -->
-    <header class="w-full border-b border-zinc-200 dark:border-zinc-800/90 px-4 sm:px-7 pt-3.5 pb-0 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0a0b0c] transition-colors duration-200">
-      <!-- Brand Logo & Left Navigation Tabs -->
-      <div class="flex items-center gap-5 sm:gap-8 overflow-x-auto no-scrollbar">
-        <button
-          type="button"
-          data-tab="studio"
-          class="nav-jump pb-3.5 shrink-0 flex items-center focus:outline-none"
-          aria-label="QuickQR Home"
-        >
-          <img
-            id="headerBrandLogo"
-            src="Quick%20QR%20-%20Logo%20Files/Primary%20Logo/SVG/QuickQR-PrimaryLogo-Color.svg"
-            alt="QuickQR"
-            class="h-5 sm:h-6 w-auto block"
-          />
-        </button>
+    <header class="w-full border-b border-zinc-200 dark:border-zinc-800/90 px-4 sm:px-7 py-3 md:pt-3.5 md:pb-0 flex items-center justify-between gap-4 md:gap-6 bg-white dark:bg-[#0a0b0c] transition-colors duration-200">
+      <!-- Brand Logo (always left) -->
+      <button
+        type="button"
+        data-tab="studio"
+        class="nav-jump md:pb-3.5 shrink-0 flex items-center focus:outline-none"
+        aria-label="QuickQR Home"
+      >
+        <img
+          id="headerBrandLogo"
+          src="Quick%20QR%20-%20Logo%20Files/Primary%20Logo/SVG/QuickQR-PrimaryLogo-Color.svg"
+          alt="QuickQR"
+          class="h-5 sm:h-6 w-auto block"
+        />
+      </button>
 
-        <nav class="flex items-center gap-5 sm:gap-7" aria-label="Primary Navigation">
-        <button
-          type="button"
-          data-tab="studio"
-          class="nav-tab relative pb-3.5 text-xs sm:text-sm font-medium text-zinc-950 dark:text-white flex items-center gap-2 whitespace-nowrap transition-colors"
-        >
-          <span>QR Studio</span>
-          <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-zinc-950 dark:bg-white text-white dark:text-black leading-none">LIVE</span>
-          <span class="nav-indicator absolute bottom-0 left-0 right-0 h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
-        </button>
+      <!-- Mobile Hamburger Trigger (visible < md) -->
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        popovertarget="headerMenu"
+        popovertargetaction="toggle"
+        aria-controls="headerMenu"
+        aria-expanded="false"
+        aria-label="Open menu"
+        class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/70 text-zinc-800 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors shrink-0"
+      >
+        <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+      </button>
 
-        <button
-          type="button"
-          data-tab="templates"
-          class="nav-tab relative pb-3.5 text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center gap-2 whitespace-nowrap transition-colors"
+      <!-- Header Options (Popover on mobile < md, Inline bar on desktop md+) -->
+      <div
+        id="headerMenu"
+        popover="auto"
+        class="flex-col gap-3 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111316] text-zinc-900 dark:text-zinc-100 shadow-2xl md:static md:flex md:flex-row md:items-center md:justify-between md:flex-1 md:p-0 md:rounded-none md:border-0 md:bg-transparent md:dark:bg-transparent md:shadow-none"
+      >
+        <!-- Primary Navigation Tabs -->
+        <nav
+          class="flex flex-col md:flex-row md:items-center gap-1 md:gap-6 lg:gap-7"
+          aria-label="Primary Navigation"
         >
-          <span>Themes</span>
-          <span id="themesCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 leading-none">12</span>
-          <span class="nav-indicator hidden absolute bottom-0 left-0 right-0 h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
-        </button>
+          <button
+            type="button"
+            data-tab="studio"
+            aria-current="page"
+            class="nav-tab relative px-3 py-2 md:px-0 md:pt-0 md:pb-3.5 rounded-xl md:rounded-none hover:bg-zinc-100 dark:hover:bg-zinc-800/60 md:hover:bg-transparent md:dark:hover:bg-transparent text-sm font-medium text-zinc-950 dark:text-white flex items-center justify-between md:justify-start gap-2 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>QR Studio</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-zinc-950 dark:bg-white text-white dark:text-black leading-none">LIVE</span>
+            <span class="nav-indicator absolute left-0 top-2 bottom-2 w-[3px] md:w-auto md:top-auto md:bottom-0 md:right-0 md:h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
+          </button>
 
-        <button
-          type="button"
-          data-tab="history"
-          class="nav-tab relative pb-3.5 text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center gap-2 whitespace-nowrap transition-colors"
-        >
-          <span>Saved</span>
-          <span id="savedCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#65d46e] text-black leading-none">0</span>
-          <span class="nav-indicator hidden absolute bottom-0 left-0 right-0 h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
-        </button>
-      </nav>
-      </div>
+          <button
+            type="button"
+            data-tab="templates"
+            class="nav-tab relative px-3 py-2 md:px-0 md:pt-0 md:pb-3.5 rounded-xl md:rounded-none hover:bg-zinc-100 dark:hover:bg-zinc-800/60 md:hover:bg-transparent md:dark:hover:bg-transparent text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center justify-between md:justify-start gap-2 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>Themes</span>
+            <span id="themesCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 leading-none">12</span>
+            <span class="nav-indicator hidden absolute left-0 top-2 bottom-2 w-[3px] md:w-auto md:top-auto md:bottom-0 md:right-0 md:h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
+          </button>
 
-      <!-- Right Action Controls -->
-      <div class="flex items-center gap-2 sm:gap-3 pb-3">
-        <button
-          id="themeToggleBtn"
-          type="button"
-          aria-label="Toggle light or dark mode"
-          title="Switch between Dark and Light mode"
-          class="text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/70 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all"
-        >
-          <svg id="themeIconSun" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg id="themeIconMoon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-          <span id="themeToggleLabel" class="hidden sm:inline">Light</span>
-        </button>
+          <button
+            type="button"
+            data-tab="history"
+            class="nav-tab relative px-3 py-2 md:px-0 md:pt-0 md:pb-3.5 rounded-xl md:rounded-none hover:bg-zinc-100 dark:hover:bg-zinc-800/60 md:hover:bg-transparent md:dark:hover:bg-transparent text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center justify-between md:justify-start gap-2 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>Saved</span>
+            <span id="savedCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#65d46e] text-black leading-none">0</span>
+            <span class="nav-indicator hidden absolute left-0 top-2 bottom-2 w-[3px] md:w-auto md:top-auto md:bottom-0 md:right-0 md:h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
+          </button>
+        </nav>
 
-        <button
-          id="saveSnapshotBtn"
-          type="button"
-          class="text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-[#2f9e44] dark:hover:text-[#65d46e] transition-colors flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-zinc-200/70 dark:hover:bg-zinc-900"
-          title="Save current QR to Saved History"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
-          </svg>
-          <span class="hidden sm:inline">Save QR</span>
-        </button>
+        <div class="h-px bg-zinc-200 dark:bg-zinc-800 md:hidden"></div>
 
-        <button
-          id="resetBtn"
-          type="button"
-          class="text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white flex items-center gap-1.5 px-3 py-1 rounded-full border border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 bg-zinc-100 dark:bg-zinc-900/70 transition-all"
-          title="Reset to a fresh QR code"
-        >
-          <span class="text-base leading-none">+</span>
-          <span>New QR</span>
-        </button>
+        <!-- Right Action Controls -->
+        <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-2.5 md:pb-3.5 shrink-0">
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle light or dark mode"
+            title="Switch between Dark and Light mode"
+            class="w-full md:w-auto justify-start md:justify-center text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white flex items-center gap-2 md:gap-1.5 px-3 md:px-2.5 py-2 md:py-1.5 rounded-xl md:rounded-full border border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/70 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all shrink-0"
+          >
+            <svg id="themeIconSun" class="w-3.5 h-3.5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="themeIconMoon" class="w-3.5 h-3.5 hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span id="themeToggleLabel">Light</span>
+          </button>
+
+          <button
+            id="saveSnapshotBtn"
+            type="button"
+            aria-label="Save current QR to Saved History"
+            class="w-full md:w-auto justify-start md:justify-center text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-[#2f9e44] dark:hover:text-[#65d46e] transition-colors flex items-center gap-2 md:gap-1.5 px-3 md:px-2.5 py-2 md:py-1.5 rounded-xl md:rounded-full hover:bg-zinc-200/70 dark:hover:bg-zinc-900 shrink-0"
+            title="Save current QR to Saved History"
+          >
+            <svg class="w-3.5 h-3.5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+            </svg>
+            <span>Save QR</span>
+          </button>
+
+          <button
+            id="resetBtn"
+            type="button"
+            class="w-full md:w-auto justify-start md:justify-center text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white flex items-center gap-2 md:gap-1.5 px-3 py-2 md:py-1.5 rounded-xl md:rounded-full border border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 bg-zinc-100 dark:bg-zinc-900/70 transition-all whitespace-nowrap shrink-0"
+            title="Reset to a fresh QR code"
+          >
+            <span class="text-base leading-none" aria-hidden="true">+</span>
+            <span>New QR</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1041,13 +1100,13 @@
     <!-- =================================================================== -->
     <!-- FOOTER BAR (Mirrors Dashlab Bottom Strip)                           -->
     <!-- =================================================================== -->
-    <footer class="w-full border-t border-zinc-200 dark:border-zinc-800/90 px-4 sm:px-7 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#0a0b0c] transition-colors duration-200">
-      <div class="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
-        <span class="w-2 h-2 rounded-full bg-[#65d46e]"></span>
+    <footer class="w-full border-t border-zinc-200 dark:border-zinc-800/90 px-4 sm:px-7 py-3.5 grid grid-cols-2 md:flex md:items-center md:justify-between gap-x-4 gap-y-2.5 text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#0a0b0c] transition-colors duration-200">
+      <div class="flex items-center gap-1.5 sm:gap-2 text-zinc-700 dark:text-zinc-300 whitespace-nowrap justify-self-start">
+        <span class="w-2 h-2 rounded-full bg-[#65d46e] shrink-0" aria-hidden="true"></span>
         <span>QUICKQR DASHBOARD PANEL</span>
       </div>
 
-      <div class="flex items-center gap-4 text-zinc-500 dark:text-zinc-400">
+      <div class="flex items-center text-zinc-500 dark:text-zinc-400 whitespace-nowrap justify-self-end">
         <a
           href="https://gurshaplus.com/ekddesigns"
           target="_blank"
@@ -1055,7 +1114,7 @@
           class="hover:text-[#2f9e44] dark:hover:text-[#65d46e] transition-colors flex items-center gap-1.5"
           title="Support QuickQR"
         >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
             <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
             <line x1="6" y1="2" x2="6" y2="4"></line>
@@ -1066,13 +1125,13 @@
         </a>
       </div>
 
-      <div class="text-zinc-500">
+      <div class="col-span-2 text-zinc-500 text-center md:text-right">
         COPYRIGHT &copy; 2026
         <a
           href="https://t.me/ekddesign"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-zinc-800 dark:text-zinc-300 hover:text-[#2f9e44] dark:hover:text-[#65d46e] underline underline-offset-4 transition-colors"
+          class="text-zinc-800 dark:text-zinc-300 hover:text-[#2f9e44] dark:hover:text-[#65d46e] underline underline-offset-4 transition-colors whitespace-nowrap"
         >EKD Designs</a>. ALL RIGHTS RESERVED.
       </div>
     </footer>
@@ -2066,10 +2125,12 @@
           if (isActive) {
             btn.classList.remove('text-zinc-500', 'dark:text-zinc-400');
             btn.classList.add('text-zinc-950', 'dark:text-white');
+            btn.setAttribute('aria-current', 'page');
             if (indicator) indicator.classList.remove('hidden');
           } else {
             btn.classList.remove('text-zinc-950', 'dark:text-white');
             btn.classList.add('text-zinc-500', 'dark:text-zinc-400');
+            btn.removeAttribute('aria-current');
             if (indicator) indicator.classList.add('hidden');
           }
         });
@@ -2458,12 +2519,62 @@
       // 9. Event Listeners
       // =========================================================================
 
+      // Mobile hamburger popover sync (popover on < md, inline on md+)
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const headerMenu = document.getElementById('headerMenu');
+      const desktopNavMq = window.matchMedia('(min-width: 768px)');
+      const supportsPopover = typeof HTMLElement.prototype.showPopover === 'function';
+
+      function closeMobileMenu() {
+        if (desktopNavMq.matches || !headerMenu) return;
+        if (supportsPopover && headerMenu.matches(':popover-open')) {
+          headerMenu.hidePopover();
+        }
+        mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+      }
+
+      function syncHeaderMenuMode() {
+        if (!headerMenu) return;
+        if (desktopNavMq.matches) {
+          headerMenu.removeAttribute('popover');
+          headerMenu.classList.remove('hidden');
+          mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+        } else {
+          headerMenu.setAttribute('popover', 'auto');
+          if (!supportsPopover) {
+            headerMenu.classList.add('hidden');
+            headerMenu.classList.remove('flex');
+          }
+        }
+      }
+
+      if (headerMenu) {
+        headerMenu.addEventListener('toggle', (event) => {
+          mobileMenuBtn?.setAttribute('aria-expanded', event.newState === 'open' ? 'true' : 'false');
+        });
+      }
+      if (mobileMenuBtn && !supportsPopover) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isHidden = headerMenu.classList.toggle('hidden');
+          headerMenu.classList.toggle('flex', !isHidden);
+          mobileMenuBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+        });
+      }
+      desktopNavMq.addEventListener('change', syncHeaderMenuMode);
+      syncHeaderMenuMode();
+
       // Navigation tabs
       el.navTabs.forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+          closeMobileMenu();
+        });
       });
       el.navJumps.forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+          closeMobileMenu();
+        });
       });
 
       // QR Type switching
@@ -2734,7 +2845,10 @@
       el.downloadPngBtn.addEventListener('click', () => handleDownload('png'));
       el.copyImgQuickBtn.addEventListener('click', handleCopyImage);
 
-      el.saveSnapshotBtn.addEventListener('click', saveCurrentQR);
+      el.saveSnapshotBtn.addEventListener('click', () => {
+        saveCurrentQR();
+        closeMobileMenu();
+      });
       el.bookmarkCardBtn.addEventListener('click', saveCurrentQR);
       el.copyUrlBtn.addEventListener('click', () => copyPayloadText(false));
 
@@ -2750,6 +2864,7 @@
         state = { ...DEFAULT_STATE, url: '' };
         syncAllControls();
         switchTab('studio');
+        closeMobileMenu();
         el.urlInput.focus();
         showToast('Started a fresh QR code');
       });
