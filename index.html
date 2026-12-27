@@ -3537,6 +3537,43 @@
         applyTheme(nextIsDark ? 'dark' : 'light');
       });
 
+      function applyQueryParams() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+
+          const rawUrl = (params.get('url') || '').trim();
+          if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+            try {
+              const parsed = new URL(rawUrl);
+              if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                state.qrType = 'url';
+                state.url = rawUrl;
+              }
+            } catch {
+              // Ignore invalid URL param
+            }
+          }
+
+          const normalizeHexParam = (val) => {
+            if (!val) return '';
+            const trimmed = val.trim();
+            const withHash = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+            return isValidHex(withHash) ? withHash.toUpperCase() : '';
+          };
+
+          const fg = normalizeHexParam(params.get('fg'));
+          if (fg) state.fgColor = fg;
+
+          const bg = normalizeHexParam(params.get('bg'));
+          if (bg) {
+            state.bgColor = bg;
+            state.transparentBg = false;
+          }
+        } catch {
+          // Ignore query param parsing errors
+        }
+      }
+
       window.addEventListener('DOMContentLoaded', () => {
         let savedTheme = 'dark';
         try {
@@ -3549,6 +3586,7 @@
         renderTemplatesView();
         el.savedCountBadge.textContent = String(getSavedItems().length);
         el.recentScansCount.textContent = String(getRecentScans().length);
+        applyQueryParams();
         syncAllControls();
       });
     })();
