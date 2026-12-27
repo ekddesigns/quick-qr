@@ -67,6 +67,7 @@
 
   <!-- Client-side QR Code Styling Library (Local Offline Bundle) -->
   <script src="qr-code-styling.js"></script>
+  <script src="jsqr.js"></script>
   <style>
     #mobileMenuBtn {
       anchor-name: --mobile-menu-btn;
@@ -177,6 +178,16 @@
           >
             <span>Saved</span>
             <span id="savedCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#65d46e] text-black leading-none">0</span>
+            <span class="nav-indicator hidden absolute left-0 top-2 bottom-2 w-[3px] md:w-auto md:top-auto md:bottom-0 md:right-0 md:h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="scan"
+            class="nav-tab relative px-3 py-2 md:px-0 md:pt-0 md:pb-3.5 rounded-xl md:rounded-none hover:bg-zinc-100 dark:hover:bg-zinc-800/60 md:hover:bg-transparent md:dark:hover:bg-transparent text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 flex items-center justify-between md:justify-start gap-2 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>Scan QR</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#f2d84b] text-black leading-none">CAM</span>
             <span class="nav-indicator hidden absolute left-0 top-2 bottom-2 w-[3px] md:w-auto md:top-auto md:bottom-0 md:right-0 md:h-[2px] bg-zinc-950 dark:bg-white rounded-full"></span>
           </button>
         </nav>
@@ -828,8 +839,21 @@
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-white/50 text-[10px] font-semibold tracking-wider uppercase text-white/90">
                 CUSTOMIZE STYLE
               </span>
-              <button
-                id="randomizeBtn"
+              <div class="flex items-center gap-3.5">
+                <button
+                  id="resetStyleBtn"
+                  type="button"
+                  title="Reset appearance to default"
+                  class="text-xs font-semibold text-white/75 hover:text-white transition-colors flex items-center gap-1"
+                >
+                  <span>Reset</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                </button>
+                <button
+                  id="randomizeBtn"
                 type="button"
                 title="Apply a random curated style"
                 class="text-xs font-semibold text-white/80 hover:text-[#65d46e] transition-colors flex items-center gap-1"
@@ -843,6 +867,7 @@
                   <line x1="4" y1="4" x2="9" y2="9"></line>
                 </svg>
               </button>
+              </div>
             </div>
 
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
@@ -1098,6 +1123,133 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- VIEW 4: CAMERA & IMAGE QR SCANNER                                   -->
+    <!-- =================================================================== -->
+    <section id="scanView" class="hidden flex-1 flex flex-col p-3.5 sm:p-5 lg:p-6 gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">CAMERA &amp; IMAGE</span>
+          <h2 class="font-display text-2xl font-bold text-zinc-950 dark:text-white mt-1">Scan QR Code</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="recentScansBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:border-[#65d46e] transition-colors flex items-center gap-2"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M12 7v5l4 2"></path>
+            </svg>
+            <span>Recently Scanned</span>
+            <span id="recentScansCount" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#f2d84b] text-black leading-none">0</span>
+          </button>
+          <button type="button" data-tab="studio" class="nav-jump px-4 py-2 rounded-full bg-[#65d46e] text-black text-xs font-bold hover:opacity-90 transition-opacity">
+            Back to Studio &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Full-Width Responsive Camera & Drag/Drop Viewfinder -->
+      <div id="scanDropzone" class="w-full flex-1 flex flex-col gap-3 rounded-2xl transition-all">
+        <div id="scanStatusBar" class="hidden items-center justify-end gap-2">
+          <button
+            id="scanMirrorBtn"
+            type="button"
+            aria-pressed="false"
+            title="Flip video horizontally (mirror mode)"
+            class="px-3 py-1 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:border-[#65d46e] transition-colors flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"></path>
+              <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"></path>
+              <path d="M12 20v2"></path>
+              <path d="M12 14v2"></path>
+              <path d="M12 8v2"></path>
+              <path d="M12 2v2"></path>
+            </svg>
+            <span>Flip</span>
+          </button>
+          <button
+            id="scanFlipBtn"
+            type="button"
+            class="px-3 py-1 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:border-[#65d46e] transition-colors"
+          >
+            Switch Camera
+          </button>
+        </div>
+
+        <!-- Viewfinder Stage -->
+        <div class="relative w-full flex-1 min-h-[300px] sm:min-h-[380px] lg:min-h-[460px] rounded-2xl sm:rounded-[26px] bg-zinc-950 overflow-hidden flex items-center justify-center border border-zinc-800">
+          <video id="scanVideo" playsinline autoplay muted class="hidden w-full h-full object-cover"></video>
+          <canvas id="scanCanvas" class="hidden"></canvas>
+
+          <!-- Green Corner Scan Reticle -->
+          <div id="scanReticle" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div class="w-44 h-44 sm:w-56 sm:h-56 relative">
+              <span class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-[#65d46e] rounded-tl-xl"></span>
+              <span class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-[#65d46e] rounded-tr-xl"></span>
+              <span class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-[#65d46e] rounded-bl-xl"></span>
+              <span class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-[#65d46e] rounded-br-xl"></span>
+            </div>
+          </div>
+
+          <!-- Floating Stop Control When Camera Is Live -->
+          <div id="scanLiveControls" class="hidden absolute bottom-4 inset-x-0 flex items-center justify-center gap-2.5 px-4 z-10">
+            <button
+              id="scanStopBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-full bg-zinc-950/90 border border-zinc-700 text-white text-xs font-bold hover:border-red-400 hover:text-red-300 backdrop-blur-sm transition-all flex items-center gap-2 shadow-lg"
+            >
+              <span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span>
+              <span>Stop Camera</span>
+            </button>
+          </div>
+
+          <!-- Camera Idle / Centered Controls -->
+          <div id="scanPlaceholder" class="flex flex-col items-center justify-center text-center px-5 py-8 gap-4 text-zinc-400 max-w-md mx-auto">
+            <div class="w-14 h-14 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-[#65d46e]">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+            </div>
+            <p id="scanPlaceholderMsg" class="text-xs sm:text-sm font-medium text-zinc-400">
+              Click <strong class="text-white">Start Camera</strong> to scan a QR code live, or drag &amp; drop / upload a QR image.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                id="scanToggleBtn"
+                type="button"
+                class="px-5 py-2.5 rounded-full bg-[#65d46e] text-zinc-950 text-xs sm:text-sm font-bold hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-2"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                  <circle cx="12" cy="13" r="3"></circle>
+                </svg>
+                <span id="scanToggleText">Start Camera</span>
+              </button>
+
+              <label
+                for="scanFileInput"
+                class="cursor-pointer px-5 py-2.5 rounded-full border border-zinc-700 text-xs sm:text-sm font-bold text-zinc-200 hover:border-[#65d46e] hover:text-white transition-colors flex items-center gap-2"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Upload QR Image</span>
+              </label>
+              <input id="scanFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- FOOTER BAR (Mirrors Dashlab Bottom Strip)                           -->
     <!-- =================================================================== -->
     <footer class="w-full border-t border-zinc-200 dark:border-zinc-800/90 px-4 sm:px-7 py-3.5 grid grid-cols-2 md:flex md:items-center md:justify-between gap-x-4 gap-y-2.5 text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#0a0b0c] transition-colors duration-200">
@@ -1138,6 +1290,121 @@
 
   </div>
 
+  <!-- Scanned Result Popup Modal -->
+  <div
+    id="scanResultModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="scanModalTitle"
+    class="hidden fixed inset-0 z-40 items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-md rounded-[26px] bg-white dark:bg-[#141518] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#65d46e]"></span>
+            <span id="scanModalType" class="px-2 py-0.5 rounded-full bg-[#65d46e] text-black text-[10px] font-bold uppercase">TEXT</span>
+            <span id="scanModalLen" class="text-[11px] font-mono text-zinc-500">0 chars</span>
+          </div>
+          <h3 id="scanModalTitle" class="font-display text-2xl font-extrabold text-zinc-950 dark:text-white">QR Scanned!</h3>
+        </div>
+        <button
+          id="scanModalCloseBtn"
+          type="button"
+          aria-label="Close popup"
+          class="p-1.5 rounded-full text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4">
+        <p id="scanModalText" class="text-sm font-semibold text-zinc-950 dark:text-white break-all whitespace-pre-wrap max-h-48 overflow-y-auto"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <a
+          id="scanModalOpenBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden col-span-2 py-2.5 px-4 rounded-full bg-[#65d46e] text-zinc-950 text-xs font-bold text-center hover:opacity-90 transition-opacity"
+        >
+          Open Link &nearr;
+        </a>
+        <button
+          id="scanModalCopyBtn"
+          type="button"
+          class="py-2.5 px-3 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-zinc-500 transition-colors"
+        >
+          Copy Text
+        </button>
+        <button
+          id="scanModalStudioBtn"
+          type="button"
+          class="py-2.5 px-3 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold hover:opacity-90 transition-opacity"
+        >
+          Edit in Studio
+        </button>
+        <button
+          id="scanModalAgainBtn"
+          type="button"
+          class="col-span-2 py-2 px-3 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:border-[#65d46e] transition-colors"
+        >
+          Scan Another QR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recently Scanned Modal -->
+  <div
+    id="recentScansModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="recentScansTitle"
+    class="hidden fixed inset-0 z-40 items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-lg rounded-[26px] bg-white dark:bg-[#141518] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">SCAN HISTORY</span>
+          <h3 id="recentScansTitle" class="font-display text-2xl font-extrabold text-zinc-950 dark:text-white mt-0.5">Recently Scanned</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="clearRecentScansBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-red-500 hover:border-red-400/60 transition-colors"
+          >
+            Clear
+          </button>
+          <button
+            id="recentScansCloseBtn"
+            type="button"
+            aria-label="Close recently scanned"
+            class="p-1.5 rounded-full text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="recentScansList" class="space-y-2.5 overflow-y-auto pr-1 flex-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div id="recentScansEmpty" class="hidden rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 p-8 text-center space-y-1">
+        <p class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">No scans yet</p>
+        <p class="text-xs text-zinc-500">Scanned QR codes will appear here automatically.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification (No alert() dialogs) -->
   <div
     id="toast"
@@ -1160,6 +1427,7 @@
       // =========================================================================
       const STORAGE_KEY = 'quickqr_bento_saved_v1';
       const THEME_STORAGE_KEY = 'quickqr_theme_v1';
+      const SCAN_HISTORY_KEY = 'quickqr_scan_history_v1';
 
       const DEFAULT_STATE = {
         qrType: 'url',                // 'url' | 'wifi' | 'email' | 'vcard' | 'phone' | 'sms' | 'location' | 'event' | 'text'
@@ -1351,6 +1619,7 @@
         studioView: document.getElementById('studioView'),
         templatesView: document.getElementById('templatesView'),
         historyView: document.getElementById('historyView'),
+        scanView: document.getElementById('scanView'),
         templatesGrid: document.getElementById('templatesGrid'),
         historyGrid: document.getElementById('historyGrid'),
         historyEmpty: document.getElementById('historyEmpty'),
@@ -1368,6 +1637,7 @@
         bookmarkCardBtn: document.getElementById('bookmarkCardBtn'),
         bookmarkCardIcon: document.getElementById('bookmarkCardIcon'),
         clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        resetStyleBtn: document.getElementById('resetStyleBtn'),
         randomizeBtn: document.getElementById('randomizeBtn'),
         copyUrlBtn: document.getElementById('copyUrlBtn'),
 
@@ -1467,6 +1737,39 @@
 
         toast: document.getElementById('toast'),
         toastMessage: document.getElementById('toastMessage'),
+
+        scanVideo: document.getElementById('scanVideo'),
+        scanDropzone: document.getElementById('scanDropzone'),
+        scanCanvas: document.getElementById('scanCanvas'),
+        scanReticle: document.getElementById('scanReticle'),
+        scanPlaceholder: document.getElementById('scanPlaceholder'),
+        scanPlaceholderMsg: document.getElementById('scanPlaceholderMsg'),
+        scanStatusBar: document.getElementById('scanStatusBar'),
+        scanToggleBtn: document.getElementById('scanToggleBtn'),
+        scanToggleText: document.getElementById('scanToggleText'),
+        scanLiveControls: document.getElementById('scanLiveControls'),
+        scanStopBtn: document.getElementById('scanStopBtn'),
+        scanMirrorBtn: document.getElementById('scanMirrorBtn'),
+        scanFlipBtn: document.getElementById('scanFlipBtn'),
+        scanFileInput: document.getElementById('scanFileInput'),
+
+        scanResultModal: document.getElementById('scanResultModal'),
+        scanModalType: document.getElementById('scanModalType'),
+        scanModalLen: document.getElementById('scanModalLen'),
+        scanModalText: document.getElementById('scanModalText'),
+        scanModalOpenBtn: document.getElementById('scanModalOpenBtn'),
+        scanModalCopyBtn: document.getElementById('scanModalCopyBtn'),
+        scanModalStudioBtn: document.getElementById('scanModalStudioBtn'),
+        scanModalAgainBtn: document.getElementById('scanModalAgainBtn'),
+        scanModalCloseBtn: document.getElementById('scanModalCloseBtn'),
+
+        recentScansBtn: document.getElementById('recentScansBtn'),
+        recentScansCount: document.getElementById('recentScansCount'),
+        recentScansModal: document.getElementById('recentScansModal'),
+        recentScansList: document.getElementById('recentScansList'),
+        recentScansEmpty: document.getElementById('recentScansEmpty'),
+        clearRecentScansBtn: document.getElementById('clearRecentScansBtn'),
+        recentScansCloseBtn: document.getElementById('recentScansCloseBtn'),
       };
 
       // =========================================================================
@@ -2115,9 +2418,13 @@
       // =========================================================================
 
       function switchTab(tabName) {
+        if (tabName !== 'scan') {
+          stopScanCamera();
+        }
         el.studioView.classList.toggle('hidden', tabName !== 'studio');
         el.templatesView.classList.toggle('hidden', tabName !== 'templates');
         el.historyView.classList.toggle('hidden', tabName !== 'history');
+        el.scanView.classList.toggle('hidden', tabName !== 'scan');
 
         el.navTabs.forEach((btn) => {
           const isActive = btn.dataset.tab === tabName;
@@ -2712,6 +3019,19 @@
         return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
       }
 
+      el.resetStyleBtn.addEventListener('click', () => {
+        state.fgColor = DEFAULT_STATE.fgColor;
+        state.bgColor = DEFAULT_STATE.bgColor;
+        state.transparentBg = DEFAULT_STATE.transparentBg;
+        state.dotStyle = DEFAULT_STATE.dotStyle;
+        state.cornerStyle = DEFAULT_STATE.cornerStyle;
+        syncAllControls();
+        if (state.logoDataUrl && state.logoMatchTheme) {
+          updateCompositedLogo(() => renderQR());
+        }
+        showToast('Appearance reset to default');
+      });
+
       el.randomizeBtn.addEventListener('click', () => {
         const dotOptions = ['square', 'rounded', 'dots'];
         const cornerOptions = ['square', 'extra-rounded', 'dot'];
@@ -2870,7 +3190,331 @@
       });
 
       // =========================================================================
-      // 10. Theme Mode (Dark / Light) & Initialize App
+      // 10. QR Camera & Image Scanner
+      // =========================================================================
+      let scanStream = null;
+      let scanRafId = null;
+      let scanFacingMode = 'environment';
+      let scanPaused = false;
+      let scanMirrored = false;
+      let lastScannedText = '';
+
+      function stopScanCamera() {
+        scanPaused = false;
+        if (scanRafId) {
+          cancelAnimationFrame(scanRafId);
+          scanRafId = null;
+        }
+        if (scanStream) {
+          scanStream.getTracks().forEach((t) => t.stop());
+          scanStream = null;
+        }
+        el.scanVideo.srcObject = null;
+        el.scanVideo.classList.add('hidden');
+        el.scanReticle.classList.add('hidden');
+        el.scanLiveControls.classList.add('hidden');
+        el.scanPlaceholder.classList.remove('hidden');
+        el.scanStatusBar.classList.add('hidden');
+        el.scanStatusBar.classList.remove('flex');
+        el.scanToggleText.textContent = 'Start Camera';
+      }
+
+      function getRecentScans() {
+        try {
+          const raw = localStorage.getItem(SCAN_HISTORY_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function setRecentScans(items) {
+        try {
+          localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(items));
+        } catch {
+          // Ignore storage errors
+        }
+        el.recentScansCount.textContent = String(items.length);
+      }
+
+      function addRecentScan(rawText, typeLabel) {
+        const filtered = getRecentScans().filter((item) => item.text !== rawText);
+        filtered.unshift({
+          id: Date.now(),
+          type: typeLabel,
+          text: rawText,
+          scannedAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        });
+        if (filtered.length > 15) filtered.pop();
+        setRecentScans(filtered);
+      }
+
+      function openScanResultModal(rawText, typeLabel, isUrl) {
+        el.scanModalType.textContent = typeLabel;
+        el.scanModalLen.textContent = `${rawText.length} chars`;
+        el.scanModalText.textContent = rawText;
+
+        if (isUrl) {
+          el.scanModalOpenBtn.href = rawText;
+          el.scanModalOpenBtn.classList.remove('hidden');
+        } else {
+          el.scanModalOpenBtn.classList.add('hidden');
+        }
+
+        el.scanResultModal.classList.remove('hidden');
+        el.scanResultModal.classList.add('flex');
+      }
+
+      function closeScanResultModal() {
+        el.scanResultModal.classList.add('hidden');
+        el.scanResultModal.classList.remove('flex');
+        scanPaused = false;
+      }
+
+      function renderRecentScansModal() {
+        const items = getRecentScans();
+        el.recentScansCount.textContent = String(items.length);
+        el.recentScansList.innerHTML = '';
+
+        if (items.length === 0) {
+          el.recentScansEmpty.classList.remove('hidden');
+          return;
+        }
+        el.recentScansEmpty.classList.add('hidden');
+
+        items.forEach((item) => {
+          const isUrl = /^https?:\/\/\S+/i.test(item.text);
+          const row = document.createElement('div');
+          row.className = 'rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2.5';
+          row.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-[#65d46e] text-black text-[10px] font-bold uppercase">${escapeHtml(item.type || 'TEXT')}</span>
+              <span class="text-[11px] text-zinc-500">${escapeHtml(item.scannedAt || '')}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-zinc-950 dark:text-white break-all line-clamp-2">${escapeHtml(item.text)}</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${isUrl ? `<a href="${escapeHtml(item.text)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-[#65d46e] text-zinc-950 text-[11px] font-bold hover:opacity-90">Open &nearr;</a>` : ''}
+              <button type="button" class="recent-copy-btn px-3 py-1 rounded-full border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 hover:border-zinc-500">Copy</button>
+              <button type="button" class="recent-studio-btn px-3 py-1 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-[11px] font-bold hover:opacity-90">Edit in Studio</button>
+            </div>
+          `;
+
+          row.querySelector('.recent-copy-btn').addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(item.text);
+              showToast('Copied scanned text');
+            } catch {
+              showToast('Could not copy text');
+            }
+          });
+
+          row.querySelector('.recent-studio-btn').addEventListener('click', () => {
+            el.recentScansModal.classList.add('hidden');
+            el.recentScansModal.classList.remove('flex');
+            loadScannedIntoStudio(item.text);
+          });
+
+          el.recentScansList.appendChild(row);
+        });
+      }
+
+      function loadScannedIntoStudio(rawText) {
+        if (!rawText) return;
+        if (/^https?:\/\//i.test(rawText)) {
+          state.qrType = 'url';
+          state.url = rawText;
+        } else {
+          state.qrType = 'text';
+          state.plainText = rawText;
+        }
+        syncAllControls();
+        switchTab('studio');
+        showToast('Loaded scanned QR into Studio');
+      }
+
+      function handleDecodedQR(rawText) {
+        lastScannedText = rawText;
+        const isUrl = /^https?:\/\/\S+/i.test(rawText);
+        const typeLabel = isUrl ? 'URL' : (rawText.startsWith('WIFI:') ? 'WI-FI' : 'TEXT');
+
+        addRecentScan(rawText, typeLabel);
+        openScanResultModal(rawText, typeLabel, isUrl);
+        showToast('QR code scanned!');
+      }
+
+      function scanVideoFrame() {
+        if (!scanStream) return;
+        if (!scanPaused && el.scanVideo.readyState === el.scanVideo.HAVE_ENOUGH_DATA && typeof jsQR !== 'undefined') {
+          const w = el.scanVideo.videoWidth;
+          const h = el.scanVideo.videoHeight;
+          if (w && h) {
+            el.scanCanvas.width = w;
+            el.scanCanvas.height = h;
+            const ctx = el.scanCanvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(el.scanVideo, 0, 0, w, h);
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const code = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) {
+              scanPaused = true;
+              handleDecodedQR(code.data);
+            }
+          }
+        }
+        scanRafId = requestAnimationFrame(scanVideoFrame);
+      }
+
+      async function startScanCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          el.scanPlaceholderMsg.textContent = 'Camera access is not supported in this browser. Try uploading a QR image instead.';
+          showToast('Camera unavailable — upload an image');
+          return;
+        }
+        stopScanCamera();
+        try {
+          scanStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: scanFacingMode } },
+            audio: false,
+          });
+          el.scanVideo.srcObject = scanStream;
+          await el.scanVideo.play();
+          el.scanVideo.classList.remove('hidden');
+          el.scanReticle.classList.remove('hidden');
+          el.scanLiveControls.classList.remove('hidden');
+          el.scanPlaceholder.classList.add('hidden');
+          el.scanStatusBar.classList.remove('hidden');
+          el.scanStatusBar.classList.add('flex');
+          el.scanToggleText.textContent = 'Stop Camera';
+          scanRafId = requestAnimationFrame(scanVideoFrame);
+        } catch (err) {
+          console.warn('Camera error:', err);
+          el.scanPlaceholderMsg.textContent = 'Camera permission denied or no camera found. You can still upload a QR image below.';
+          showToast('Could not access camera');
+        }
+      }
+
+      el.scanToggleBtn.addEventListener('click', () => {
+        if (scanStream) stopScanCamera();
+        else startScanCamera();
+      });
+
+      el.scanStopBtn.addEventListener('click', () => {
+        stopScanCamera();
+      });
+
+      el.scanMirrorBtn.addEventListener('click', () => {
+        scanMirrored = !scanMirrored;
+        el.scanVideo.classList.toggle('-scale-x-100', scanMirrored);
+        el.scanMirrorBtn.setAttribute('aria-pressed', String(scanMirrored));
+        el.scanMirrorBtn.classList.toggle('bg-[#65d46e]', scanMirrored);
+        el.scanMirrorBtn.classList.toggle('text-zinc-950', scanMirrored);
+        el.scanMirrorBtn.classList.toggle('border-[#65d46e]', scanMirrored);
+      });
+
+      el.scanFlipBtn.addEventListener('click', () => {
+        scanFacingMode = scanFacingMode === 'environment' ? 'user' : 'environment';
+        startScanCamera();
+      });
+
+      function scanImageFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Please drop or upload an image file');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            if (typeof jsQR === 'undefined') {
+              showToast('Scanner library not loaded');
+              return;
+            }
+            const canvas = el.scanCanvas;
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imgData.data, canvas.width, canvas.height, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) {
+              handleDecodedQR(code.data);
+            } else {
+              showToast('No QR code found in this image');
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      el.scanFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        scanImageFile(file);
+        e.target.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        el.scanDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.scanDropzone.classList.add('ring-4', 'ring-[#65d46e]');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        el.scanDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.scanDropzone.classList.remove('ring-4', 'ring-[#65d46e]');
+        });
+      });
+      el.scanDropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files[0];
+        scanImageFile(file);
+      });
+
+      el.scanModalCloseBtn.addEventListener('click', closeScanResultModal);
+      el.scanResultModal.addEventListener('click', (e) => {
+        if (e.target === el.scanResultModal) closeScanResultModal();
+      });
+      el.scanModalCopyBtn.addEventListener('click', async () => {
+        if (!lastScannedText) return;
+        try {
+          await navigator.clipboard.writeText(lastScannedText);
+          showToast('Scanned text copied');
+        } catch {
+          showToast('Could not copy text');
+        }
+      });
+      el.scanModalStudioBtn.addEventListener('click', () => {
+        closeScanResultModal();
+        loadScannedIntoStudio(lastScannedText);
+      });
+      el.scanModalAgainBtn.addEventListener('click', () => {
+        closeScanResultModal();
+        if (!scanStream) startScanCamera();
+      });
+
+      el.recentScansBtn.addEventListener('click', () => {
+        renderRecentScansModal();
+        el.recentScansModal.classList.remove('hidden');
+        el.recentScansModal.classList.add('flex');
+      });
+      el.recentScansCloseBtn.addEventListener('click', () => {
+        el.recentScansModal.classList.add('hidden');
+        el.recentScansModal.classList.remove('flex');
+      });
+      el.recentScansModal.addEventListener('click', (e) => {
+        if (e.target === el.recentScansModal) {
+          el.recentScansModal.classList.add('hidden');
+          el.recentScansModal.classList.remove('flex');
+        }
+      });
+      el.clearRecentScansBtn.addEventListener('click', () => {
+        setRecentScans([]);
+        renderRecentScansModal();
+        showToast('Recent scans cleared');
+      });
+
+      // =========================================================================
+      // 11. Theme Mode (Dark / Light) & Initialize App
       // =========================================================================
       function applyTheme(mode) {
         const isDark = mode === 'dark';
@@ -2904,6 +3548,7 @@
         qrMountObserver.observe(el.qrMount, { childList: true, subtree: true });
         renderTemplatesView();
         el.savedCountBadge.textContent = String(getSavedItems().length);
+        el.recentScansCount.textContent = String(getRecentScans().length);
         syncAllControls();
       });
     })();
